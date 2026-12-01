@@ -9,7 +9,8 @@ export const site = {
   // Имя бота, который принимает заявки и вопросы (без @). Пока пусто — форма копирует текст и открывает канал.
   botUsername: 'jiva_service_bot',
   // Адрес приёма заявок (Cloudflare Worker). Пока пусто — работает резервный путь через бота/канал.
-  formEndpoint: 'https://ntfy.sh/zhiva_afisha_7f3c9a2b',
+  formEndpoint: 'https://ntfy.sh/',
+  formTopic: 'zhiva_afisha_7f3c9a2b',
   // 'ntfy' — заявка уходит в канал ntfy, бот забирает и присылает в Telegram (сервер не нужен)
   formMode: 'ntfy' as 'ntfy' | 'worker',
   phone: '8-928-418-32-15',

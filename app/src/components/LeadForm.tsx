@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { site, forms } from '../content'
+import { site, forms, next } from '../content'
 
 type Kind = 'book' | 'ask'
 
@@ -10,10 +10,11 @@ export default function LeadForm({ kind, onClose }: { kind: Kind; onClose: () =>
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'ok'>('idle')
 
+  const meeting = `${next.date} (${next.weekday}), ${next.time} — ${next.place}, ${next.address}`
   const text =
     kind === 'book'
-      ? `Заявка на встречу ЖИВА\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}${message ? `\nКомментарий: ${message}` : ''}`
-      : `Вопрос с сайта ЖИВА\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}\nВопрос: ${message || '—'}`
+      ? `Встреча: ${meeting}\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}${message ? `\nКомментарий: ${message}` : ''}`
+      : `Вопрос: ${message || '—'}\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}`
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -25,8 +26,9 @@ export default function LeadForm({ kind, onClose }: { kind: Kind; onClose: () =>
         const payload =
           site.formMode === 'ntfy'
             ? {
-                title: kind === 'book' ? 'Новая заявка с сайта ЖИВА' : 'Новый вопрос с сайта ЖИВА',
-                message: `${text}\n\nСтраница: ${location.href}`,
+                topic: site.formTopic,
+                title: kind === 'book' ? 'Новая заявка на встречу' : 'Новый вопрос с сайта',
+                message: text,
                 tags: [kind === 'book' ? 'calendar' : 'question'],
               }
             : { type: kind, name, contact, message, page: location.href }

@@ -135,10 +135,10 @@ def handle_update(u):
                 api("sendMessage", chat_id=from_id,
                     text="✅ Готово. Теперь вы администратор: сюда будут приходить заявки с сайта и вопросы людей.")
 
-    # ответ владельца на подсказку
+    # ответ владельца: на подсказку или прямо на пересланное сообщение
     if from_id == OWNER and msg.get("reply_to_message"):
         mid = str(msg["reply_to_message"]["message_id"])
-        target = STATE_DATA["pending"].get(mid)
+        target = STATE_DATA["pending"].get(mid) or STATE_DATA.get("fwd", {}).get(mid)
         if target:
             api("sendMessage", chat_id=target,
                 text="Ответ клуба ЖИВА:\n\n" + text)
@@ -161,10 +161,17 @@ def handle_update(u):
 
     who = ("@" + msg["from"]["username"]) if msg["from"].get("username") else \
           " ".join(filter(None, [msg["from"].get("first_name"), msg["from"].get("last_name")]))
-    api("sendMessage", chat_id=OWNER,
-        text=f"💬 <b>Сообщение от {esc(who)}</b>\n{esc(text)}",
+    sent = api("sendMessage", chat_id=OWNER,
+        text=f"💬 <b>Вопрос от {esc(who)}</b>\n{esc(text)}\n\n<i>Ответьте на это сообщение или нажмите кнопку.</i>",
         parse_mode="HTML",
         reply_markup={"inline_keyboard": [[{"text": "Ответить", "callback_data": f"reply:{from_id}"}]]})
+    if sent.get("ok"):
+        fwd = STATE_DATA.setdefault("fwd", {})
+        fwd[str(sent["result"]["message_id"])] = from_id
+        if len(fwd) > 300:
+            for k in list(fwd.keys())[:100]:
+                fwd.pop(k, None)
+        save_state(STATE_DATA)
 
 
 def telegram_loop():
@@ -235,15 +242,16 @@ def ntfy_loop():
                     continue
                 STATE_DATA["ntfy_id"] = mid
                 save_state(STATE_DATA)
-                title = ev.get("title") or "Заявка с сайта ЖИВА"
+                title = ev.get("title") or "Заявка с сайта"
                 body = ev.get("message") or ""
                 contact = ""
                 m = re.search(r"@[A-Za-z0-9_]{4,}", body)
                 if m:
                     contact = m.group(0)
                 buttons = [[{"text": "Написать в Telegram", "url": "https://t.me/" + contact[1:]}]] if contact else None
+                icon = "🟢" if "заявка" in title.lower() else "💬"
                 sent = api("sendMessage", chat_id=OWNER,
-                    text=f"🔔 <b>{esc(title)}</b>\n\n{esc(body)}",
+                    text=f"{icon} <b>{esc(title)}</b>\n\n{esc(body)}",
                     parse_mode="HTML",
                     disable_web_page_preview=True,
                     reply_markup={"inline_keyboard": buttons} if buttons else None)
