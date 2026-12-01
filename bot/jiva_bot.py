@@ -135,16 +135,7 @@ def handle_update(u):
     from_id = msg["from"]["id"]
     log("update: from=%s chat=%s text=%r" % (from_id, msg.get("chat", {}).get("id"), text[:50]))
 
-    if from_id != OWNER and not STATE_DATA.get("owner"):
-        # первый запуск бота: человек, нажавший «Старт», становится админом
-        with OWNER_LOCK:
-            if STATE_DATA.get("owner") != from_id:
-                STATE_DATA["owner"] = from_id
-                save_state(STATE_DATA)
-                OWNER = from_id
-                log("owner установлен: %s" % from_id)
-                api("sendMessage", chat_id=from_id,
-                    text="✅ Готово. Теперь вы администратор: сюда будут приходить заявки с сайта и вопросы людей.")
+    # админ зафиксирован в настройках (OWNER_ID) — второй не назначается
 
     # ответ владельца: на подсказку или прямо на пересланное сообщение
     if from_id == OWNER and msg.get("reply_to_message"):

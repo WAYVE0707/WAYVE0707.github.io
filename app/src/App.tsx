@@ -13,7 +13,7 @@ import LeadForm from './components/LeadForm'
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false)
-  const [modal, setModal] = useState<null | 'book'>(null)
+  const [modal, setModal] = useState<null | 'book' | 'ask'>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 520)
@@ -23,20 +23,21 @@ export default function App() {
   }, [])
 
   const openBook = () => setModal('book')
+  const openAsk = () => setModal('ask')
 
   return (
     <>
-      <Nav />
-      <Hero onBook={openBook} />
+      <Nav onAsk={openAsk} />
+      <Hero onBook={openBook} onAsk={openAsk} />
       <Afisha onBook={openBook} />
       <Practice />
       <HowItGoes />
-      <Signup onBook={openBook} />
+      <Signup onBook={openBook} onAsk={openAsk} />
       <Faq />
       <Footer />
-      <a className={scrolled ? 'fab on' : 'fab'} href={site.tel}>
-        <span>{site.phone}</span>
-      </a>
+      <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk}>
+        <span>Задать вопрос</span>
+      </button>
       {modal && (
         <Modal onClose={() => setModal(null)}>
           <LeadForm kind={modal} onClose={() => setModal(null)} />

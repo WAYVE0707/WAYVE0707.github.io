@@ -145,7 +145,7 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
 .fab::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g2);box-shadow:0 0 0 3px rgba(90,211,189,.16)}
 .fab.on{opacity:1;transform:none;pointer-events:auto}
 .fab:hover{transform:translateY(-2px);border-color:rgba(226,214,190,.32)}
-@media(max-width:520px){.fab span{display:none}.fab{padding:15px;border-radius:50%}}
+@media(max-width:520px){.fab{padding:11px 15px}.fab span{font-size:12.5px}}
 
 .overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(6,9,8,.82);animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
