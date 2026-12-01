@@ -1,4 +1,4 @@
-import { events } from '../content'
+import { events, site } from '../content'
 
 export default function Afisha({ onBook }: { onBook: () => void }) {
   return (
@@ -26,10 +26,14 @@ export default function Afisha({ onBook }: { onBook: () => void }) {
             </div>
             <div className="side">
               <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
-              {e.statusKind === 'open' && (
+              {e.statusKind === 'open' ? (
                 <button className="btn btn-grad" onClick={onBook}>
                   Записаться
                 </button>
+              ) : (
+                <a className="btn btn-ghost" href={site.tg} target="_blank" rel="noreferrer">
+                  Узнать дату
+                </a>
               )}
             </div>
           </article>

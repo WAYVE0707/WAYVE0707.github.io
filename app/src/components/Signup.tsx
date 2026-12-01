@@ -20,8 +20,8 @@ export default function Signup({ onBook, onAsk }: { onBook: () => void; onAsk: (
         </div>
 
         <div className="panel">
-          <h3>Записаться</h3>
-          <p>Оставьте имя и контакт — подтвердим место в группе.</p>
+          <h3>{signup.panelTitle}</h3>
+          <p>{signup.panelText}</p>
           <button className="btn btn-grad" onClick={onBook}>
             Оставить заявку
           </button>
