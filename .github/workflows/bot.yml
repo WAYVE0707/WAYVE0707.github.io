@@ -1,0 +1,29 @@
+name: JIVA bot
+
+# Бот живёт в облаке GitHub: не зависит от домашнего компьютера.
+on:
+  schedule:
+    - cron: '0 */6 * * *'      # перезапуск каждые 6 часов
+  workflow_dispatch:
+
+concurrency:
+  group: jiva-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          OWNER_ID: ${{ secrets.OWNER_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_SECONDS: '20400'      # 5 ч 40 мин
+          STATE_FILE: ${{ runner.temp }}/state.json
+        run: python bot/jiva_bot.py

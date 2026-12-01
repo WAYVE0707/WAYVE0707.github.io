@@ -26,14 +26,25 @@ except Exception:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "config.json")
-STATE = os.path.join(HERE, "state.json")
+STATE = os.environ.get("STATE_FILE") or os.path.join(HERE, "state.json")
 LOG = os.path.join(HERE, "bot.log")
 
-with open(CONFIG, encoding="utf-8") as f:
-    CFG = json.load(f)
+if os.path.exists(CONFIG):
+    with open(CONFIG, encoding="utf-8") as f:
+        CFG = json.load(f)
+else:
+    CFG = {
+        "token": os.environ.get("BOT_TOKEN", ""),
+        "owner_id": os.environ.get("OWNER_ID", "0"),
+        "ntfy_topic": os.environ.get("NTFY_TOPIC", ""),
+    }
 
 TOKEN = CFG["token"]
 OWNER = int(CFG["owner_id"])
+# сколько секунд работать (0 = бесконечно). На GitHub Actions — 5 ч 40 мин на запуск.
+RUN_SECONDS = int(os.environ.get("RUN_SECONDS", "0"))
+STARTED_AT = time.time()
+START_TS = int(STARTED_AT)
 OWNER_LOCK = threading.Lock()
 TOPIC = CFG["ntfy_topic"]
 API = f"https://api.telegram.org/bot{TOKEN}/"
@@ -176,6 +187,9 @@ def handle_update(u):
 
 def telegram_loop():
     while True:
+        if RUN_SECONDS and time.time() - STARTED_AT > RUN_SECONDS:
+            log("время работы вышло, завершаемся")
+            os._exit(0)
         try:
             res = api("getUpdates", offset=STATE_DATA["offset"] + 1, timeout=40,
                       allowed_updates=["message", "callback_query"])
@@ -199,6 +213,8 @@ def telegram_loop():
 def ntfy_loop():
     first = not STATE_DATA.get("ntfy_id")
     while True:
+        if RUN_SECONDS and time.time() - STARTED_AT > RUN_SECONDS:
+            return
         try:
             params = {"poll": "1", "since": "all"}
             if STATE_DATA.get("ntfy_id"):
@@ -236,6 +252,8 @@ def ntfy_loop():
                 except Exception:
                     continue
                 if ev.get("event") != "message":
+                    continue
+                if RUN_SECONDS and int(ev.get("time") or 0) < START_TS - 5:
                     continue
                 mid = ev.get("id", "")
                 if not mid or mid == STATE_DATA.get("ntfy_id"):
