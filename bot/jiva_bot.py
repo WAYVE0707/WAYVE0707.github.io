@@ -34,6 +34,7 @@ with open(CONFIG, encoding="utf-8") as f:
 
 TOKEN = CFG["token"]
 OWNER = int(CFG["owner_id"])
+OWNER_LOCK = threading.Lock()
 TOPIC = CFG["ntfy_topic"]
 API = f"https://api.telegram.org/bot{TOKEN}/"
 NTFY = f"https://ntfy.sh/{TOPIC}/json"
@@ -54,9 +55,10 @@ def log(msg):
 def load_state():
     try:
         with open(STATE, encoding="utf-8") as f:
-            return json.load(f)
+            st = json.load(f)
     except Exception:
-        return {"offset": 0, "ntfy_id": "", "pending": {}}
+        st = {"offset": 0, "ntfy_id": "", "pending": {}}
+    return st
 
 
 def save_state(st):
@@ -98,6 +100,7 @@ def esc(s):
 # ---------- Telegram: сообщения от людей ----------
 
 def handle_update(u):
+    global OWNER
     # нажатие кнопки «Ответить»
     if "callback_query" in u:
         cq = u["callback_query"]
@@ -119,6 +122,16 @@ def handle_update(u):
         return
     text = (msg.get("text") or "").strip()
     from_id = msg["from"]["id"]
+    log("update: from=%s chat=%s text=%r" % (from_id, msg.get("chat", {}).get("id"), text[:50]))
+
+    if from_id != OWNER and not STATE_DATA.get("owner"):
+        # первый запуск бота: человек, нажавший «Старт», становится админом
+        with OWNER_LOCK:
+            if STATE_DATA.get("owner") != from_id:
+                STATE_DATA["owner"] = from_id
+                save_state(STATE_DATA)
+                OWNER = from_id
+                log("owner установлен: %s" % from_id)
 
     # ответ владельца на подсказку
     if from_id == OWNER and msg.get("reply_to_message"):
@@ -239,6 +252,8 @@ def ntfy_loop():
 
 
 if __name__ == "__main__":
+    if STATE_DATA.get("owner"):
+        OWNER = int(STATE_DATA["owner"])
     log("bot started, owner=%s, topic=%s" % (OWNER, TOPIC))
     threading.Thread(target=ntfy_loop, daemon=True).start()
     telegram_loop()

@@ -1,6 +1,6 @@
 import { hero, next } from '../content'
 
-export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
+export default function Hero({ onBook }: { onBook: () => void }) {
   const [line1, line2] = hero.title.split('\n')
   return (
     <header className="hero" id="top">
@@ -17,9 +17,9 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
             <button className="btn btn-grad" onClick={onBook}>
               {hero.primary.label}
             </button>
-            <button className="btn btn-ghost" onClick={onAsk}>
+            <a className="btn btn-ghost" href={hero.secondary.href}>
               {hero.secondary.label}
-            </button>
+            </a>
           </div>
           <div className="hero-notes">
             {hero.notes.map((n, i) => (

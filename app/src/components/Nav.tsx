@@ -1,6 +1,6 @@
 import { site } from '../content'
 
-export default function Nav({ onAsk }: { onAsk: () => void }) {
+export default function Nav() {
   return (
     <nav>
       <div className="wrap nav-in">
@@ -19,9 +19,9 @@ export default function Nav({ onAsk }: { onAsk: () => void }) {
           <a href="#how">Как проходит</a>
           <a href="#faq">Вопросы</a>
         </div>
-        <button className="btn btn-ghost" onClick={onAsk}>
-          Задать вопрос
-        </button>
+        <a className="btn btn-ghost nav-phone" href={site.tel}>
+          {site.phone}
+        </a>
       </div>
     </nav>
   )

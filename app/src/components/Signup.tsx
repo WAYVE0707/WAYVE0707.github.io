@@ -1,6 +1,6 @@
 import { site, signup } from '../content'
 
-export default function Signup({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
+export default function Signup({ onBook }: { onBook: () => void }) {
   return (
     <section className="wrap" id="signup">
       <div className="signup">
@@ -25,9 +25,9 @@ export default function Signup({ onBook, onAsk }: { onBook: () => void; onAsk: (
           <button className="btn btn-grad" onClick={onBook}>
             Оставить заявку
           </button>
-          <button className="btn btn-ghost" onClick={onAsk}>
-            Задать вопрос
-          </button>
+          <a className="btn btn-ghost" href={site.tel}>
+            Позвонить: {site.phone}
+          </a>
         </div>
       </div>
     </section>
