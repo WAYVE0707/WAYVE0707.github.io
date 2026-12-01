@@ -1,0 +1,12 @@
+name = "zhiva-bot"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Домен сайта, которому разрешено отправлять заявки
+[vars]
+OWNER_ID = "1227620433"
+ALLOWED_ORIGIN = "https://wayve0707.github.io"
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "ПОДСТАВИТЬ_ID_ПОСЛЕ_wrangler_kv_namespace_create_STATE"

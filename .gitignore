@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 *.local
+bot/config.json
+bot/state.json
+bot/bot.log
+bot/*.log

@@ -19,13 +19,21 @@ export default function LeadForm({ kind, onClose }: { kind: Kind; onClose: () =>
     e.preventDefault()
     setState('sending')
 
-    // 1) если есть бэкенд — отправляем туда, бот пришлёт заявку в Telegram
+    // 1) отправляем заявку боту: ntfy-канал или собственный воркер
     if (site.formEndpoint) {
       try {
+        const payload =
+          site.formMode === 'ntfy'
+            ? {
+                title: kind === 'book' ? 'Новая заявка с сайта ЖИВА' : 'Новый вопрос с сайта ЖИВА',
+                message: `${text}\n\nСтраница: ${location.href}`,
+                tags: [kind === 'book' ? 'calendar' : 'question'],
+              }
+            : { type: kind, name, contact, message, page: location.href }
         const res = await fetch(site.formEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: kind, name, contact, message, page: location.href }),
+          body: JSON.stringify(payload),
         })
         if (!res.ok) throw new Error('bad response')
         setState('ok')
@@ -83,7 +91,7 @@ export default function LeadForm({ kind, onClose }: { kind: Kind; onClose: () =>
         <button className="btn btn-grad" type="submit" disabled={state === 'sending'}>
           {state === 'sending' ? 'Отправляем…' : cfg.submit}
         </button>
-        <p className="hint">{site.formEndpoint ? 'Заявка уйдёт в Telegram, ответ придёт туда же.' : 'Откроется чат в Telegram с готовым сообщением — останется нажать «Отправить».'}</p>
+        <p className="hint">Заявка уйдёт напрямую в Telegram клуба — ответ придёт вам в Telegram или по телефону.</p>
       </form>
     </>
   )

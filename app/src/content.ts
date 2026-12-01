@@ -7,9 +7,11 @@ export const site = {
   tg: 'https://t.me/k_mecht',
   tgLabel: 'Telegram-канал',
   // Имя бота, который принимает заявки и вопросы (без @). Пока пусто — форма копирует текст и открывает канал.
-  botUsername: '',
+  botUsername: 'jiva_service_bot',
   // Адрес приёма заявок (Cloudflare Worker). Пока пусто — работает резервный путь через бота/канал.
-  formEndpoint: '',
+  formEndpoint: 'https://ntfy.sh/zhiva_afisha_7f3c9a2b',
+  // 'ntfy' — заявка уходит в канал ntfy, бот забирает и присылает в Telegram (сервер не нужен)
+  formMode: 'ntfy' as 'ntfy' | 'worker',
   phone: '8-928-418-32-15',
   tel: 'tel:+79284183215',
   address: 'Анапа, с. Варваровка, ул. Калинина 69',
