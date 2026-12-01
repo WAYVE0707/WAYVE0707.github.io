@@ -40,7 +40,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;letter-spacing:-.01em
 nav{position:sticky;top:0;z-index:50;background:rgba(10,15,13,.55);backdrop-filter:blur(12px) saturate(125%);border-bottom:1px solid var(--line2)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:76px;gap:22px}
 .brand{display:flex;align-items:center;gap:12px}
-.mark{width:50px;height:50px;flex:none;display:grid;place-items:center}
+.mark{width:54px;height:54px;flex:none;display:grid;place-items:center}
 .mark img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 14px rgba(0,0,0,.7)) brightness(1.12) saturate(1.1)}
 .brand b{font-family:var(--serif);font-size:22px;font-weight:400;letter-spacing:.04em}
 .brand small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);margin-top:-2px}

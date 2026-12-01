@@ -132,6 +132,8 @@ def handle_update(u):
                 save_state(STATE_DATA)
                 OWNER = from_id
                 log("owner установлен: %s" % from_id)
+                api("sendMessage", chat_id=from_id,
+                    text="✅ Готово. Теперь вы администратор: сюда будут приходить заявки с сайта и вопросы людей.")
 
     # ответ владельца на подсказку
     if from_id == OWNER and msg.get("reply_to_message"):
@@ -240,12 +242,15 @@ def ntfy_loop():
                 if m:
                     contact = m.group(0)
                 buttons = [[{"text": "Написать в Telegram", "url": "https://t.me/" + contact[1:]}]] if contact else None
-                api("sendMessage", chat_id=OWNER,
+                sent = api("sendMessage", chat_id=OWNER,
                     text=f"🔔 <b>{esc(title)}</b>\n\n{esc(body)}",
                     parse_mode="HTML",
                     disable_web_page_preview=True,
                     reply_markup={"inline_keyboard": buttons} if buttons else None)
-                log("ntfy lead forwarded: %s" % title)
+                if sent.get("ok"):
+                    log("ntfy lead forwarded: %s" % title)
+                else:
+                    log("НЕ ДОСТАВЛЕНО владельцу %s: %s — нажмите /start в боте" % (OWNER, sent.get("description")))
         except Exception as e:
             log("ntfy_loop: %s" % e)
         time.sleep(5)

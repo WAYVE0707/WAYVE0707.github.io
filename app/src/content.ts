@@ -4,7 +4,7 @@ export const site = {
   name: 'Клуб ЖИВА',
   short: 'ЖИВА',
   tagline: 'телесные практики · Анапа',
-  tg: 'https://t.me/k_mecht',
+  tg: 'https://t.me/clubjivaa',
   tgLabel: 'Telegram-канал',
   // Имя бота, который принимает заявки и вопросы (без @). Пока пусто — форма копирует текст и открывает канал.
   botUsername: 'jiva_service_bot',
