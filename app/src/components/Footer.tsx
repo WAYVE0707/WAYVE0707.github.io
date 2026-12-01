@@ -35,7 +35,10 @@ export default function Footer() {
         <div className="bottom">
           <span>{footer.note}</span>
           <span>{site.address}</span>
-          <a className="cabinet" href="#admin">Личный кабинет</a>
+          <a className="cabinet" href="#admin">
+            <span className="cabinet-dot" />
+            Личный кабинет — редактировать сайт
+          </a>
         </div>
       </div>
     </footer>

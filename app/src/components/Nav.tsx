@@ -19,9 +19,9 @@ export default function Nav({ onAsk }: { onAsk: () => void }) {
           <a href="#how">Как проходит</a>
           <a href="#faq">Вопросы</a>
         </div>
-        <button className="btn btn-ghost" onClick={onAsk}>
-          Задать вопрос
-        </button>
+        <a className="btn btn-ghost nav-phone" href={site.tel}>
+          {site.phone}
+        </a>
       </div>
     </nav>
   )
