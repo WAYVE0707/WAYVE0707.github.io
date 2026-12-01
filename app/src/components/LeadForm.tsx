@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { site, forms } from '../content'
+
+type Kind = 'book' | 'ask'
+
+export default function LeadForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
+  const cfg = forms[kind]
+  const [name, setName] = useState('')
+  const [contact, setContact] = useState('')
+  const [message, setMessage] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'ok'>('idle')
+
+  const text =
+    kind === 'book'
+      ? `Заявка на встречу ЖИВА\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}${message ? `\nКомментарий: ${message}` : ''}`
+      : `Вопрос с сайта ЖИВА\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}\nВопрос: ${message || '—'}`
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setState('sending')
+
+    // 1) если есть бэкенд — отправляем туда, бот пришлёт заявку в Telegram
+    if (site.formEndpoint) {
+      try {
+        const res = await fetch(site.formEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: kind, name, contact, message, page: location.href }),
+        })
+        if (!res.ok) throw new Error('bad response')
+        setState('ok')
+        return
+      } catch {
+        /* падаем в резервный путь */
+      }
+    }
+
+    // 2) резервный путь без сервера: открываем бота/канал с готовым текстом
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {})
+    const target = site.botUsername ? `https://t.me/${site.botUsername}?text=${encodeURIComponent(text)}` : site.tg
+    window.open(target, '_blank', 'noopener')
+    setState('ok')
+  }
+
+  if (state === 'ok') {
+    return (
+      <div className="ok">
+        <b>{cfg.okTitle}</b>
+        <p>{cfg.okText}</p>
+        <button className="btn btn-ghost" style={{ marginTop: 18, width: '100%' }} onClick={onClose}>
+          Закрыть
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="top">
+        <h3>{cfg.title}</h3>
+      </div>
+      <p className="sub">{cfg.sub}</p>
+      <form onSubmit={submit}>
+        <div className="field">
+          <label htmlFor="f-name">Как вас зовут</label>
+          <input id="f-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Анна" required />
+        </div>
+        <div className="field">
+          <label htmlFor="f-contact">Телефон или @telegram</label>
+          <input id="f-contact" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="+7 ... или @nickname" required />
+        </div>
+        <div className="field">
+          <label htmlFor="f-msg">{kind === 'book' ? 'Комментарий (необязательно)' : 'Ваш вопрос'}</label>
+          <textarea
+            id="f-msg"
+            rows={kind === 'book' ? 2 : 3}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={kind === 'book' ? 'Например: приду с подругой' : 'Что хотите узнать?'}
+            required={kind === 'ask'}
+          />
+        </div>
+        <button className="btn btn-grad" type="submit" disabled={state === 'sending'}>
+          {state === 'sending' ? 'Отправляем…' : cfg.submit}
+        </button>
+        <p className="hint">{site.formEndpoint ? 'Заявка уйдёт в Telegram, ответ придёт туда же.' : 'Откроется чат в Telegram с готовым сообщением — останется нажать «Отправить».'}</p>
+      </form>
+    </>
+  )
+}

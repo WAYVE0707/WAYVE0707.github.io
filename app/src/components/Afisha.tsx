@@ -1,6 +1,6 @@
 import { events } from '../content'
 
-export default function Afisha() {
+export default function Afisha({ onBook }: { onBook: () => void }) {
   return (
     <section className="wrap" id="afisha">
       <div className="sec-head">
@@ -24,7 +24,14 @@ export default function Afisha() {
                 <span>{e.place}</span>
               </div>
             </div>
-            <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
+            <div className="side">
+              <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
+              {e.statusKind === 'open' && (
+                <button className="btn btn-grad" onClick={onBook}>
+                  Записаться
+                </button>
+              )}
+            </div>
           </article>
         ))}
       </div>

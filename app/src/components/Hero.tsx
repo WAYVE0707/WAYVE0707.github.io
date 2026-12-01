@@ -1,6 +1,6 @@
-import { hero, next, site } from '../content'
+import { hero, next } from '../content'
 
-export default function Hero() {
+export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
   const [line1, line2] = hero.title.split('\n')
   return (
     <header className="hero" id="top">
@@ -14,12 +14,12 @@ export default function Hero() {
           </h1>
           <p>{hero.lead}</p>
           <div className="hero-actions">
-            <a className="btn btn-grad" href={hero.primary.href}>
+            <button className="btn btn-grad" onClick={onBook}>
               {hero.primary.label}
-            </a>
-            <a className="btn btn-ghost" href={hero.secondary.href} target="_blank" rel="noreferrer">
+            </button>
+            <button className="btn btn-ghost" onClick={onAsk}>
               {hero.secondary.label}
-            </a>
+            </button>
           </div>
           <div className="hero-notes">
             {hero.notes.map((n, i) => (
@@ -45,9 +45,9 @@ export default function Hero() {
             ))}
           </ul>
           <div className="place">{next.address}</div>
-          <a className="btn btn-grad" href={site.tg} target="_blank" rel="noreferrer">
+          <button className="btn btn-grad" onClick={onBook}>
             Записаться
-          </a>
+          </button>
         </aside>
       </div>
     </header>

@@ -7,10 +7,12 @@ import HowItGoes from './components/HowItGoes'
 import Signup from './components/Signup'
 import Faq from './components/Faq'
 import Footer from './components/Footer'
-import { site } from './content'
+import Modal from './components/Modal'
+import LeadForm from './components/LeadForm'
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false)
+  const [modal, setModal] = useState<null | 'book' | 'ask'>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 520)
@@ -19,19 +21,27 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const openBook = () => setModal('book')
+  const openAsk = () => setModal('ask')
+
   return (
     <>
-      <Nav />
-      <Hero />
-      <Afisha />
+      <Nav onAsk={openAsk} />
+      <Hero onBook={openBook} onAsk={openAsk} />
+      <Afisha onBook={openBook} />
       <Practice />
       <HowItGoes />
-      <Signup />
+      <Signup onBook={openBook} onAsk={openAsk} />
       <Faq />
       <Footer />
-      <a className={scrolled ? 'fab on' : 'fab'} href={site.tg} target="_blank" rel="noreferrer">
-        <span>Написать в Telegram</span>
-      </a>
+      <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk}>
+        <span>Задать вопрос</span>
+      </button>
+      {modal && (
+        <Modal onClose={() => setModal(null)}>
+          <LeadForm kind={modal} onClose={() => setModal(null)} />
+        </Modal>
+      )}
     </>
   )
 }

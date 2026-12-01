@@ -1,50 +1,34 @@
-import { useState } from 'react'
 import { site, signup } from '../content'
 
-export default function Signup() {
-  const [name, setName] = useState('')
-  const [contact, setContact] = useState('')
-  const [sent, setSent] = useState(false)
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    const text = `Здравствуйте! Хочу записаться на встречу клуба ЖИВА.\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}`
-    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {})
-    setSent(true)
-    window.open(site.tg, '_blank', 'noopener')
-  }
-
+export default function Signup({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
   return (
     <section className="wrap" id="signup">
       <div className="signup">
         <div>
           <span className="overline">{signup.overline}</span>
-          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.08, margin: '12px 0 14px' }}>
+          <h2 style={{ fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.08, margin: '12px 0 14px', color: '#f7f2e7' }}>
             {signup.title}
           </h2>
           <p style={{ color: 'var(--dim)', margin: 0, maxWidth: '44ch' }}>{signup.text}</p>
-          <p style={{ marginTop: 22, fontSize: 15 }}>
-            <a href={site.tel} style={{ color: 'var(--g2)' }}>
-              {site.phone}
+          <div className="contacts">
+            <a href={site.tel}>{site.phone}</a>
+            <span>{site.address}</span>
+            <a href={site.tg} target="_blank" rel="noreferrer">
+              Telegram-канал клуба
             </a>
-            <span style={{ color: 'var(--dim2)' }}> · {site.address}</span>
-          </p>
+          </div>
         </div>
 
-        <form className="form" onSubmit={submit}>
-          <div className="field">
-            <label htmlFor="name">{signup.nameLabel}</label>
-            <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Анна" />
-          </div>
-          <div className="field">
-            <label htmlFor="contact">{signup.contactLabel}</label>
-            <input id="contact" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="+7 ... или @nickname" />
-          </div>
-          <button className="btn btn-grad" type="submit">
-            {signup.button}
+        <div className="panel">
+          <h3>Записаться</h3>
+          <p>Оставьте имя и контакт — подтвердим место в группе.</p>
+          <button className="btn btn-grad" onClick={onBook}>
+            Оставить заявку
           </button>
-          <p className="hint">{sent ? 'Сообщение скопировано — вставьте его в чат и отправьте.' : signup.hint}</p>
-        </form>
+          <button className="btn btn-ghost" onClick={onAsk}>
+            Задать вопрос
+          </button>
+        </div>
       </div>
     </section>
   )
