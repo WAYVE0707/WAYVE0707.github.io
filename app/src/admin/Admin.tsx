@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { site, hero, next, events, forms, faq, signup } from '../content'
 
-const REPO = 'WAYVE0707/zhiva-afisha'
+const REPO = 'WAYVE0707/WAYVE0707.github.io'
 const LOGIN = 'JIVA'
 const PASS = 'TOOR'
 const TOKEN_KEY = 'zhiva_gh_token'
