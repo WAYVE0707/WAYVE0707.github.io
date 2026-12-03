@@ -3,6 +3,7 @@ import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Afisha from './components/Afisha'
 import Practice from './components/Practice'
+import PastMeetings from './components/PastMeetings'
 import HowItGoes from './components/HowItGoes'
 import Signup from './components/Signup'
 import Faq from './components/Faq'
@@ -31,6 +32,7 @@ export default function App() {
       <Hero onBook={openBook} onAsk={openAsk} />
       <Afisha onBook={openBook} />
       <Practice />
+      <PastMeetings />
       <HowItGoes />
       <Signup onBook={openBook} onAsk={openAsk} />
       <Faq />

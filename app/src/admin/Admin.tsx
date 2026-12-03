@@ -210,6 +210,9 @@ export default function Admin() {
             <Field label="Название" value={ev.title} onChange={(v) => set(`events.${i}.title`, v)} />
             <Field label="Описание" area value={ev.text} onChange={(v) => set(`events.${i}.text`, v)} />
             <Field label="Место" value={ev.place} onChange={(v) => set(`events.${i}.place`, v)} />
+            <Field label="Дата (ГГГГ-ММ-ДД)" value={ev.date || ''} onChange={(v) => set(`events.${i}.date`, v)} hint="По этой дате встреча сама уходит в архив после своего дня" />
+            <Field label="Отчёт о встрече" area value={ev.report || ''} onChange={(v) => set(`events.${i}.report`, v)} hint="Показывается в архиве; каждая строка — новый абзац" />
+            <Field label="Что было на встрече" area value={(ev.program || []).join('\n')} onChange={(v) => set(`events.${i}.program`, v.split('\n').filter(Boolean))} hint="Каждый пункт с новой строки" />
             <div className="adm-grid">
               <Field label="Статус" value={ev.status} onChange={(v) => set(`events.${i}.status`, v)} />
               <label className="adm-field">
@@ -217,6 +220,7 @@ export default function Admin() {
                 <select value={ev.statusKind} onChange={(e) => set(`events.${i}.statusKind`, e.target.value)}>
                   <option value="open">идёт запись</option>
                   <option value="soon">анонс</option>
+                  <option value="done">завершилась</option>
                 </select>
               </label>
             </div>
@@ -227,7 +231,7 @@ export default function Admin() {
           onClick={() =>
             set('events', [
               ...d.events,
-              { day: '—', month: 'скоро', weekday: 'анонс', title: 'Новая встреча', text: '', time: '', place: 'Анапа', status: 'анонс', statusKind: 'soon' },
+              { day: '—', month: 'скоро', weekday: 'анонс', title: 'Новая встреча', text: '', time: '', place: 'Анапа', status: 'анонс', statusKind: 'soon', date: '', report: '', program: [] },
             ])
           }
         >

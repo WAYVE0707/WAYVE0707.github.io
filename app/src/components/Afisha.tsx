@@ -1,6 +1,8 @@
-import { events, site } from '../content'
+import { site } from '../content'
+import { splitEvents } from '../schedule'
 
 export default function Afisha({ onBook }: { onBook: () => void }) {
+  const { upcoming } = splitEvents()
   return (
     <section className="wrap" id="afisha">
       <div className="sec-head">
@@ -9,8 +11,26 @@ export default function Afisha({ onBook }: { onBook: () => void }) {
         <p>Живые встречи клуба: лекция и практика в зале. Даты обновляем здесь и в Telegram-канале.</p>
       </div>
       <div className="afisha">
-        {events.map((e) => (
-          <article className="ev" key={e.title}>
+        {upcoming.length === 0 && (
+          <article className="ev">
+            <div className="d">
+              <b>—</b>
+              <span>скоро</span>
+            </div>
+            <div>
+              <h3>Новая встреча скоро</h3>
+              <p>Дату и тему публикуем в Telegram-канале. Напишите, чтобы попасть в список приглашённых.</p>
+            </div>
+            <div className="side">
+              <span className="chip">анонс</span>
+              <a className="btn btn-ghost" href={site.tg} target="_blank" rel="noreferrer">
+                Узнать дату
+              </a>
+            </div>
+          </article>
+        )}
+        {upcoming.map((e) => (
+          <article className="ev" key={e.title + e.day}>
             <div className="d">
               <b>{e.day}</b>
               <span>{e.month}</span>
@@ -26,7 +46,7 @@ export default function Afisha({ onBook }: { onBook: () => void }) {
             </div>
             <div className="side">
               <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
-              {e.statusKind === 'open' ? (
+              {e.statusKind === 'open' && e.date ? (
                 <button className="btn btn-grad" onClick={onBook}>
                   Записаться
                 </button>

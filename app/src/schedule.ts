@@ -1,0 +1,40 @@
+// Разделение встреч на предстоящие и прошедшие. Прошедшей встреча становится
+// сама, когда наступает день после её даты — или если статус выставлен вручную.
+import { events } from './content'
+
+export type Ev = {
+  day: string
+  month: string
+  weekday: string
+  title: string
+  text: string
+  time: string
+  place: string
+  status: string
+  statusKind: string
+  date?: string
+  report?: string
+  program?: string[]
+}
+
+export function todayISO() {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+export function isPast(e: Ev, today = todayISO()) {
+  if (e.statusKind === 'done') return true
+  if (e.date && e.date < today) return true
+  return false
+}
+
+export function splitEvents(): { upcoming: Ev[]; past: Ev[] } {
+  const all = events as unknown as Ev[]
+  const today = todayISO()
+  const upcoming = all.filter((e) => !isPast(e, today))
+  const past = all.filter((e) => isPast(e, today))
+  upcoming.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'))
+  past.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  return { upcoming, past }
+}
