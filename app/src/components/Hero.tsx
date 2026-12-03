@@ -73,7 +73,9 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
                 <li key={t}>{t}</li>
               ))}
             </ul>
-            <div className="place">{next.address}</div>
+            <div className="place">
+              {next.place} · {next.address}
+            </div>
             <button className="btn btn-grad" onClick={onBook}>
               Записаться
             </button>
