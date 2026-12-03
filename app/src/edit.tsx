@@ -32,7 +32,11 @@ export function Ed({
   const Tag: any = as
   const className = [cls, ctx?.on ? 'ed' : '', multiline && ctx?.on ? 'ed-multi' : ''].filter(Boolean).join(' ')
 
-  if (!ctx?.on) return <Tag className={className || undefined}>{children}</Tag>
+  if (!ctx?.on) {
+    // вне режима правки не добавляем лишних обёрток — вёрстка остаётся прежней
+    if (as === 'span') return <>{children}</>
+    return <Tag className={className || undefined}>{children}</Tag>
+  }
 
   return (
     <Tag

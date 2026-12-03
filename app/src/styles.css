@@ -89,7 +89,7 @@ section{padding:76px 0}
 .ev:hover{border-color:var(--line);transform:translateY(-1px)}
 .ev .d{text-align:center;border-right:1px solid var(--line2);padding-right:20px}
 .ev .d b{display:block;font-family:var(--serif);font-size:38px;line-height:1;font-weight:300}
-.ev .d span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2)}
+.ev .d > span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2)}
 .ev h3{font-size:24px;margin-bottom:6px;color:#f7f2e7}
 .ev p{margin:0 0 12px;color:var(--dim);font-size:14px;max-width:56ch}
 .ev .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim2)}
@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
   .next .label{font-size:11px}
   .next .when,.next .place{font-size:14px}
   .ev .meta{font-size:13px;color:#bcc7be}
-  .ev .d span{font-size:11.5px;color:#bcc7be}
+  .ev .d > span{font-size:11.5px;color:#bcc7be}
   .ev p{font-size:14.5px}
   .chip{font-size:11.5px;padding:5px 10px}
   .sec-head p{font-size:16px}
