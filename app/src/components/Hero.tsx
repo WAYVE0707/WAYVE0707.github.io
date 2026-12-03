@@ -26,6 +26,14 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
             <button className="btn btn-ghost" onClick={onAsk}>
               {hero.secondary.label}
             </button>
+            <a
+              className="btn btn-ghost"
+              href={`${import.meta.env.BASE_URL}${hero.rules?.href || 'pravila.pdf'}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {hero.rules?.label || 'Правила клуба'}
+            </a>
           </div>
           <div className="hero-notes">
             {hero.notes.map((n, i) => (
