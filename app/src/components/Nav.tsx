@@ -14,7 +14,7 @@ export default function Nav({ onAsk }: { onAsk: () => void }) {
           </span>
         </a>
         <div className="links">
-          <a href="#afisha">Афиша</a>
+          <a href="#afisha">Анонс</a>
           <a href="#practice">О практике</a>
           <a href="#how">Как проходит</a>
           <a href="#faq">Вопросы</a>

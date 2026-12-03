@@ -1,14 +1,14 @@
-import { site } from '../content'
+import { site, afisha } from '../content'
 import { splitEvents } from '../schedule'
 
-export default function Afisha({ onBook }: { onBook: () => void }) {
+export default function Afisha({ onBook }: { onBook: (meeting?: string) => void }) {
   const { upcoming } = splitEvents()
   return (
     <section className="wrap" id="afisha">
       <div className="sec-head">
-        <span className="overline">афиша</span>
-        <h2>Ближайшие встречи</h2>
-        <p>Живые встречи клуба: лекция и практика в зале. Даты обновляем здесь и в Telegram-канале.</p>
+        <span className="overline">{afisha.overline}</span>
+        <h2>{afisha.title}</h2>
+        <p>{afisha.lead}</p>
       </div>
       <div className="afisha">
         {upcoming.length === 0 && (
@@ -40,14 +40,21 @@ export default function Afisha({ onBook }: { onBook: () => void }) {
               <p>{e.text}</p>
               <div className="meta">
                 <span>{e.weekday}</span>
-                <span>{e.time}</span>
+                {e.time && <span>{e.time}</span>}
                 <span>{e.place}</span>
               </div>
+              {e.note && <div className="note">{e.note}</div>}
+              {e.price && <div className="price">{e.price}</div>}
             </div>
             <div className="side">
               <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
               {e.statusKind === 'open' && e.date ? (
-                <button className="btn btn-grad" onClick={onBook}>
+                <button
+                  className="btn btn-grad"
+                  onClick={() =>
+                    onBook(`${e.day} ${e.month} (${e.weekday})${e.time ? `, ${e.time}` : ''} — ${e.place}`)
+                  }
+                >
                   Записаться
                 </button>
               ) : (

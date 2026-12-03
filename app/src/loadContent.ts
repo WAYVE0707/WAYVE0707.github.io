@@ -1,6 +1,6 @@
 // Подгружаем редактируемый контент из /content.json (его правит личный кабинет).
 // Если файла нет или он битый — остаются значения по умолчанию из content.ts.
-import { site, hero, next, events, forms, faq, footer, signup } from './content'
+import { site, hero, next, events, forms, faq, footer, signup, afisha } from './content'
 
 type Any = Record<string, any>
 
@@ -22,6 +22,7 @@ function apply(data: Any) {
       ]
     }
   }
+  if (data.afisha) Object.assign(afisha, data.afisha)
   if (data.hero) Object.assign(hero, data.hero)
   if (data.next) Object.assign(next, data.next)
   if (Array.isArray(data.events)) { events.length = 0; events.push(...data.events) }

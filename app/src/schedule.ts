@@ -13,8 +13,11 @@ export type Ev = {
   status: string
   statusKind: string
   date?: string
+  dateEnd?: string
   report?: string
   program?: string[]
+  price?: string
+  note?: string
 }
 
 export function todayISO() {
@@ -25,7 +28,8 @@ export function todayISO() {
 
 export function isPast(e: Ev, today = todayISO()) {
   if (e.statusKind === 'done') return true
-  if (e.date && e.date < today) return true
+  const end = e.dateEnd || e.date
+  if (end && end < today) return true
   return false
 }
 

@@ -228,3 +228,7 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
   .past-body{padding:14px 16px 18px}
   .past-body p{font-size:14.5px}
 }
+
+.ev .note{font-size:12.5px;color:var(--gold);margin-top:8px;letter-spacing:.01em}
+.ev .price{display:inline-block;margin-top:9px;padding:5px 11px;border-radius:8px;background:rgba(90,211,189,.1);border:1px solid rgba(90,211,189,.28);font-size:12.5px;color:#bfeee3}
+@media(max-width:640px){.ev .note{font-size:13px}.ev .price{font-size:13px}}
