@@ -9,13 +9,14 @@ import Signup from './components/Signup'
 import Faq from './components/Faq'
 import Footer from './components/Footer'
 import Modal from './components/Modal'
-import { site } from './content'
 import LeadForm from './components/LeadForm'
+import { EditCtx, type EditApi } from './edit'
 
-export default function App() {
+export default function App({ edit }: { edit?: EditApi | null }) {
   const [scrolled, setScrolled] = useState(false)
   const [modal, setModal] = useState<null | 'book' | 'ask'>(null)
   const [bookFor, setBookFor] = useState<string | null>(null)
+  const editing = !!edit?.on
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 520)
@@ -25,30 +26,45 @@ export default function App() {
   }, [])
 
   const openBook = (m?: unknown) => {
+    if (editing) return
     setBookFor(typeof m === 'string' ? m : null)
     setModal('book')
   }
-  const openAsk = () => setModal('ask')
+  const openAsk = () => {
+    if (editing) return
+    setModal('ask')
+  }
 
   return (
-    <>
-      <Nav onAsk={openAsk} />
-      <Hero onBook={openBook} onAsk={openAsk} />
-      <Afisha onBook={openBook} />
-      <Practice />
-      <PastMeetings />
-      <HowItGoes />
-      <Signup onBook={openBook} onAsk={openAsk} />
-      <Faq />
-      <Footer />
-      <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk}>
-        <span>Задать вопрос</span>
-      </button>
-      {modal && (
-        <Modal onClose={() => setModal(null)}>
-          <LeadForm kind={modal} meeting={bookFor || undefined} onClose={() => setModal(null)} />
-        </Modal>
-      )}
-    </>
+    <EditCtx.Provider value={edit || null}>
+      <div
+        className={editing ? 'site-editing' : undefined}
+        onClickCapture={(e) => {
+          if (!editing) return
+          const a = (e.target as HTMLElement).closest?.('a')
+          if (a) e.preventDefault()
+        }}
+      >
+        <Nav onAsk={openAsk} />
+        <Hero onBook={openBook} onAsk={openAsk} />
+        <Afisha onBook={openBook} />
+        <Practice />
+        <PastMeetings />
+        <HowItGoes />
+        <Signup onBook={openBook} onAsk={openAsk} />
+        <Faq />
+        <Footer />
+        {!editing && (
+          <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk}>
+            <span>Задать вопрос</span>
+          </button>
+        )}
+        {modal && (
+          <Modal onClose={() => setModal(null)}>
+            <LeadForm kind={modal} meeting={bookFor || undefined} onClose={() => setModal(null)} />
+          </Modal>
+        )}
+      </div>
+    </EditCtx.Provider>
   )
 }

@@ -1,30 +1,47 @@
-import { hero, next } from '../content'
+import { hero, next, events } from '../content'
 import { splitEvents } from '../schedule'
+import { Ed, EdBtn, useEdit } from '../edit'
 
 export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
-  const [line1, line2] = hero.title.split('\n')
+  const edit = useEdit()
+  const [line1, line2 = ''] = hero.title.split('\n')
   const { upcoming, past } = splitEvents()
   // ближайшая встреча — только с реальной датой; анонс «скоро» её не заменяет
   const upcomingReal = upcoming.find((e) => e.date)
   const lastPast = !upcomingReal && past.length > 0 ? past[0] : null
+  const pastIdx = lastPast ? (events as any[]).indexOf(lastPast) : -1
 
   return (
     <header className="hero" id="top">
       <div className="wrap hero-grid">
         <div>
-          <span className="overline">{hero.overline}</span>
+          <span className="overline">
+            <Ed p="hero.overline">{hero.overline}</Ed>
+          </span>
           <h1>
-            {line1}
-            <br />
-            <em>{line2}</em>
+            {edit?.on ? (
+              <Ed p="hero.title" multiline ph="Заголовок">
+                {hero.title}
+              </Ed>
+            ) : (
+              <>
+                {line1}
+                <br />
+                <em>{line2}</em>
+              </>
+            )}
           </h1>
-          <p>{hero.lead}</p>
+          <p>
+            <Ed p="hero.lead" multiline>
+              {hero.lead}
+            </Ed>
+          </p>
           <div className="hero-actions">
             <button className="btn btn-grad" onClick={onBook}>
-              {hero.primary.label}
+              <Ed p="hero.primary.label">{hero.primary.label}</Ed>
             </button>
             <button className="btn btn-ghost" onClick={onAsk}>
-              {hero.secondary.label}
+              <Ed p="hero.secondary.label">{hero.secondary.label}</Ed>
             </button>
             <a
               className="btn btn-ghost"
@@ -32,14 +49,14 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
               target="_blank"
               rel="noreferrer"
             >
-              {hero.rules?.label || 'Правила клуба'}
+              <Ed p="hero.rules.label">{hero.rules?.label || 'Правила клуба'}</Ed>
             </a>
           </div>
           <div className="hero-notes">
             {hero.notes.map((n, i) => (
-              <span key={n}>
+              <span key={i}>
                 {i > 0 && <i />}
-                {n}
+                <Ed p={`hero.notes.${i}`}>{n}</Ed>
               </span>
             ))}
           </div>
@@ -66,27 +83,49 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
             <a className="btn btn-grad" href="#past">
               Смотреть отчёт
             </a>
+            {edit?.on && pastIdx >= 0 && (
+              <div className="ed-tools">
+                <EdBtn onClick={() => edit.set(`events.${pastIdx}.statusKind`, 'open')}>вернуть в анонсы</EdBtn>
+              </div>
+            )}
           </aside>
         ) : (
           <aside className="next">
-            <div className="label">{next.label}</div>
+            <div className="label">
+              <Ed p="next.label">{next.label}</Ed>
+            </div>
             <div className="date">
-              <b>{next.date}</b> <span className="time">{next.weekday}</span>
+              <b>
+                <Ed p="next.date">{next.date}</Ed>
+              </b>{' '}
+              <span className="time">
+                <Ed p="next.weekday">{next.weekday}</Ed>
+              </span>
             </div>
             <div className="when">
-              <span className="time">{next.time}</span> · {next.place}
+              <span className="time">
+                <Ed p="next.time">{next.time}</Ed>
+              </span>{' '}
+              · <Ed p="next.place">{next.place}</Ed>
             </div>
             <ul>
-              {next.topics.map((t) => (
-                <li key={t}>{t}</li>
+              {next.topics.map((t, i) => (
+                <li key={i}>
+                  <Ed p={`next.topics.${i}`}>{t}</Ed>
+                </li>
               ))}
             </ul>
             <div className="place">
-              {next.place} · {next.address}
+              <Ed p="next.place">{next.place}</Ed> · <Ed p="next.address">{next.address}</Ed>
             </div>
             <button className="btn btn-grad" onClick={onBook}>
               Записаться
             </button>
+            {edit?.on && (
+              <div className="ed-tools">
+                <EdBtn onClick={() => edit.add('next.topics', 'Новый пункт')}>+ пункт</EdBtn>
+              </div>
+            )}
           </aside>
         )}
       </div>

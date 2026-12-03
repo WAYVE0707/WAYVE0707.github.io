@@ -1,14 +1,26 @@
-import { site, afisha } from '../content'
-import { splitEvents } from '../schedule'
+import { site, afisha, events } from '../content'
+import { splitEvents, isPast } from '../schedule'
+import { Ed, EdBtn, useEdit } from '../edit'
 
 export default function Afisha({ onBook }: { onBook: (meeting?: string) => void }) {
+  const edit = useEdit()
   const { upcoming } = splitEvents()
+  const idx = (e: any) => (events as any[]).indexOf(e)
+
   return (
     <section className="wrap" id="afisha">
       <div className="sec-head">
-        <span className="overline">{afisha.overline}</span>
-        <h2>{afisha.title}</h2>
-        <p>{afisha.lead}</p>
+        <span className="overline">
+          <Ed p="afisha.overline">{afisha.overline}</Ed>
+        </span>
+        <h2>
+          <Ed p="afisha.title">{afisha.title}</Ed>
+        </h2>
+        <p>
+          <Ed p="afisha.lead" multiline>
+            {afisha.lead}
+          </Ed>
+        </p>
       </div>
       <div className="afisha">
         {upcoming.length === 0 && (
@@ -29,43 +41,90 @@ export default function Afisha({ onBook }: { onBook: (meeting?: string) => void 
             </div>
           </article>
         )}
-        {upcoming.map((e) => (
-          <article className="ev" key={e.title + e.day}>
-            <div className="d">
-              <b>{e.day}</b>
-              <span>{e.month}</span>
-            </div>
-            <div>
-              <h3>{e.title}</h3>
-              <p>{e.text}</p>
-              <div className="meta">
-                <span>{e.weekday}</span>
-                {e.time && <span>{e.time}</span>}
-                <span>{e.place}</span>
-              </div>
-              {e.note && <div className="note">{e.note}</div>}
-              {e.price && <div className="price">{e.price}</div>}
-            </div>
-            <div className="side">
-              <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>{e.status}</span>
-              {e.statusKind === 'open' && e.date ? (
-                <button
-                  className="btn btn-grad"
-                  onClick={() =>
-                    onBook(`${e.day} ${e.month} (${e.weekday})${e.time ? `, ${e.time}` : ''} — ${e.place}`)
-                  }
-                >
-                  Записаться
-                </button>
-              ) : (
-                <a className="btn btn-ghost" href={site.tg} target="_blank" rel="noreferrer">
-                  Узнать дату
-                </a>
+        {upcoming.map((e, k) => {
+          const i = idx(e)
+          return (
+            <article className="ev" key={e.title + e.day + k}>
+              {edit?.on && (
+                <div className="ev-tools">
+                  <EdBtn onClick={() => edit.set(`events.${i}.statusKind`, 'done')}>в архив</EdBtn>
+                  <EdBtn kind="del" onClick={() => edit.del(`events.${i}`)}>
+                    удалить
+                  </EdBtn>
+                </div>
               )}
-            </div>
-          </article>
-        ))}
+              <div className="d">
+                <b>
+                  <Ed p={`events.${i}.day`}>{e.day}</Ed>
+                </b>
+                <span>
+                  <Ed p={`events.${i}.month`}>{e.month}</Ed>
+                </span>
+              </div>
+              <div>
+                <h3>
+                  <Ed p={`events.${i}.title`}>{e.title}</Ed>
+                </h3>
+                <p>
+                  <Ed p={`events.${i}.text`} multiline>
+                    {e.text}
+                  </Ed>
+                </p>
+                <div className="meta">
+                  <span>
+                    <Ed p={`events.${i}.weekday`}>{e.weekday}</Ed>
+                  </span>
+                  {e.time && (
+                    <span>
+                      <Ed p={`events.${i}.time`}>{e.time}</Ed>
+                    </span>
+                  )}
+                  <span>
+                    <Ed p={`events.${i}.place`}>{e.place}</Ed>
+                  </span>
+                </div>
+                {e.note && (
+                  <div className="note">
+                    <Ed p={`events.${i}.note`}>{e.note}</Ed>
+                  </div>
+                )}
+                {e.price && (
+                  <div className="price">
+                    <Ed p={`events.${i}.price`}>{e.price}</Ed>
+                  </div>
+                )}
+                {edit?.on && (
+                  <div className="ed-line">
+                    в архиве после: <Ed p={`events.${i}.date`}>{e.date || ''}</Ed>
+                  </div>
+                )}
+              </div>
+              <div className="side">
+                <span className={e.statusKind === 'open' ? 'chip open' : 'chip'}>
+                  <Ed p={`events.${i}.status`}>{e.status}</Ed>
+                </span>
+                {e.statusKind === 'open' && e.date ? (
+                  <button
+                    className="btn btn-grad"
+                    onClick={() =>
+                      onBook(`${e.day} ${e.month} (${e.weekday})${e.time ? `, ${e.time}` : ''} — ${e.place}`)
+                    }
+                  >
+                    Записаться
+                  </button>
+                ) : (
+                  <a className="btn btn-ghost" href={site.tg} target="_blank" rel="noreferrer">
+                    Узнать дату
+                  </a>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
+      {edit?.on && (
+        <EdBtn onClick={() => edit.add('events', null)}>+ добавить встречу</EdBtn>
+      )}
     </section>
   )
 }
