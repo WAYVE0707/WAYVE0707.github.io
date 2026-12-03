@@ -67,6 +67,15 @@ function newEvent() {
   }
 }
 
+function explain(e: any) {
+  const m = String(e?.message || e)
+  if (/bad credentials|401/i.test(m)) return 'Ключ не подошёл: скопирован не полностью или истёк срок.'
+  if (/not accessible|403|forbidden/i.test(m))
+    return 'У ключа нет прав на запись. Нужны: Contents — Read and write и доступ к репозиторию WAYVE0707.github.io.'
+  if (/not found|404/i.test(m)) return 'Репозиторий не найден: проверьте, что ключ выдан на WAYVE0707.github.io.'
+  return m
+}
+
 async function ghPut(token: string, path: string, content: string, message: string) {
   const url = `https://api.github.com/repos/${REPO}/contents/${path}`
   const headers = {
@@ -81,7 +90,10 @@ async function ghPut(token: string, path: string, content: string, message: stri
     headers,
     body: JSON.stringify({ message, content, sha, branch: 'main' }),
   })
-  if (!res.ok) throw new Error((await res.json()).message || 'GitHub отклонил запрос')
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(`${res.status} ${body.message || 'GitHub отклонил запрос'}`)
+  }
 }
 
 export default function Admin() {
@@ -167,7 +179,7 @@ export default function Admin() {
       await ghPut(token.trim(), 'app/public/content.json', b64text(JSON.stringify(d, null, 2)), 'Правка сайта из личного кабинета')
       setMsg('✅ Опубликовано. Сайт обновится через минуту.')
     } catch (e: any) {
-      setMsg('Ошибка: ' + e.message)
+      setMsg('Ошибка: ' + explain(e))
     }
     setBusy(false)
   }
@@ -185,7 +197,7 @@ export default function Admin() {
       await ghPut(token.trim(), `app/public/${name}`, b64bytes(bytes), `Картинка ${name}`)
       setMsg('✅ Картинка загружена, обновится через минуту.')
     } catch (e: any) {
-      setMsg('Ошибка: ' + e.message)
+      setMsg('Ошибка: ' + explain(e))
     }
     setBusy(false)
   }
