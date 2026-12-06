@@ -288,3 +288,11 @@
   border:1px solid rgba(227,194,147,.32)}
 .unsaved::before{content:'';width:6px;height:6px;border-radius:50%;background:#e3c293;animation:pulseDot 2s infinite}
 @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* подсказка «карточка разошлась с анонсом» */
+.synchint{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:58;
+  display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:100px;
+  background:rgba(18,25,34,.97);border:1px solid rgba(122,164,224,.4);box-shadow:0 16px 40px -22px rgba(0,0,0,.9);
+  font-size:12.5px;color:#cfdcf2;max-width:calc(100vw - 24px)}
+.synchint button{padding:7px 13px;border-radius:100px;border:0;cursor:pointer;font-family:inherit;font-size:12px;
+  background:linear-gradient(100deg,#f3ead9,#e0c9a4);color:#16110a;font-weight:500;white-space:nowrap}

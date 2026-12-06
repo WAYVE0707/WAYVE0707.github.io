@@ -167,6 +167,25 @@ async function remoteSha(token: string, path: string): Promise<string | null> {
   return j?.sha || null
 }
 
+
+// «9 декабря» из 2026-12-09 — для карточки ближайшей встречи
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
+const MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек']
+const WEEKDAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота']
+
+function todayISO() {
+  const d = new Date()
+  const p2 = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
+}
+
+function nearestUpcoming(events: any[]) {
+  const today = todayISO()
+  return (events || [])
+    .filter((e) => e && e.statusKind !== 'done' && (e.dateEnd || e.date) && (e.dateEnd || e.date) >= today)
+    .sort((a, b) => String(a.dateEnd || a.date).localeCompare(String(b.dateEnd || b.date)))[0]
+}
+
 export default function Admin() {
   const [ok, setOk] = useState(false)
   const [checking, setChecking] = useState(true)
@@ -182,6 +201,7 @@ export default function Admin() {
   const [baseSha, setBaseSha] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const [syncHint, setSyncHint] = useState(false)
   const [draftAt, setDraftAt] = useState<string>('')
 
   useEffect(() => {
@@ -215,6 +235,13 @@ export default function Admin() {
       .catch(() => {})
     if (token.trim()) remoteSha(token.trim(), 'app/public/content.json').then(setBaseSha)
   }, [ok])
+
+  // Следим, чтобы карточка «Ближайшая встреча» не разъезжалась с анонсом
+  useEffect(() => {
+    const e = nearestUpcoming(d.events)
+    if (!e) { setSyncHint(false); return }
+    setSyncHint(d.next?.dateISO !== e.date)
+  }, [d])
 
   // Черновик хранится в браузере: если случайно закрыть вкладку — правки не пропадут
   useEffect(() => {
@@ -342,6 +369,30 @@ export default function Admin() {
       }
     }
     setBusy(false)
+  }
+
+  // Карточка «Ближайшая встреча» повторяет ближайший анонс — одной кнопкой
+  const syncNext = () => {
+    const e = nearestUpcoming(d.events)
+    if (!e) { setMsg('Нет предстоящих встреч с датой.'); return }
+    const iso = String(e.date || e.dateEnd)
+    const [, mm, dd] = iso.split('-').map(Number)
+    setD((prev: Any) => {
+      const next = clone(prev)
+      const nn = next.next || (next.next = {})
+      nn.date = `${dd} ${MONTHS_GEN[mm - 1]}`
+      nn.dateISO = iso
+      nn.weekday = e.weekday || WEEKDAYS[new Date(iso + 'T12:00:00').getDay()]
+      nn.time = e.time || ''
+      nn.place = e.place || ''
+      nn.address = ''
+      nn.price = e.price || ''
+      nn.priceNote = e.priceNote || ''
+      applyContent(next)
+      return next
+    })
+    setDirty(true)
+    setMsg('Карточка обновлена по ближайшей встрече. Проверьте и опубликуйте.')
   }
 
   const rollback = async () => {
@@ -485,6 +536,13 @@ export default function Admin() {
         </div>
       )}
 
+      {syncHint && !sheet && (
+        <div className="synchint">
+          <span>Карточка «Ближайшая встреча» не совпадает с анонсом</span>
+          <button onClick={syncNext}>обновить</button>
+        </div>
+      )}
+
       {msg && <div className="toast">{msg}</div>}
 
       {sheet && (
@@ -510,6 +568,7 @@ export default function Admin() {
                 <button onClick={() => { api.add('faq', { q: 'Новый вопрос', a: 'Ответ' }); setSheet(null) }}>
                   + вопрос в блок «Вопросы»
                 </button>
+                <button onClick={() => { setSheet(null); syncNext() }}>обновить карточку «ближайшая встреча»</button>
                 <button onClick={() => setSheet('img')}>картинки сайта</button>
                 <button onClick={() => { setSheet(null); rollback() }}>вернуть предыдущую версию</button>
                 <button onClick={() => setSheet('key')}>ключ GitHub</button>

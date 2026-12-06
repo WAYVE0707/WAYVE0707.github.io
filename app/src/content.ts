@@ -57,6 +57,7 @@ export const hero = {
 export const next = {
   label: 'ближайшая встреча',
   date: '9 декабря',
+  dateISO: '2026-12-09',
   weekday: 'среда',
   time: '14:00–16:00',
   place: 'Анапа, ул. Гоголя 8',
