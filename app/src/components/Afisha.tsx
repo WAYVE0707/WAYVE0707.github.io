@@ -53,7 +53,7 @@ export default function Afisha({ onBook }: { onBook: (meeting?: string) => void 
                   </EdBtn>
                 </div>
               )}
-              <div className="d">
+              <div className={`d${String(e.day).length > 2 ? ' d-range' : ''}`}>
                 <b>
                   <Ed p={`events.${i}.day`}>{e.day}</Ed>
                 </b>
