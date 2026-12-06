@@ -51,7 +51,7 @@ nav{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(10,1
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:100px;font-size:14px;font-weight:400;transition:.2s;border:1px solid transparent;cursor:pointer;font-family:var(--sans)}
 .btn-grad{background:linear-gradient(100deg,#f3ead9,#e0c9a4);color:#16110a;font-weight:500;box-shadow:0 12px 32px -14px rgba(227,194,147,.65)}
-.btn-grad:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-grad:hover{background:linear-gradient(100deg,#f8f0e1,#e6d1ae);transform:translateY(-1px)}
 .btn-ghost{border-color:var(--line);color:var(--text);background:rgba(255,255,255,.055)}
 .btn-ghost:hover{border-color:rgba(226,214,190,.32);background:rgba(255,255,255,.09)}
 
