@@ -19,11 +19,6 @@ export default function App({ edit }: { edit?: EditApi | null }) {
   const editing = !!edit?.on
 
   useEffect(() => {
-    const th = new URLSearchParams(location.search).get('theme') || ''
-    if (th) document.body.dataset.theme = th
-  }, [])
-
-  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 520)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
