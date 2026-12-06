@@ -152,9 +152,8 @@ export const events = [
     "dateEnd": "2026-12-27",
     "report": "",
     "note": "Три дня",
-    "price": "10 000 ₽",
-    "program": [],
-    "priceNote": "с человека · для членов клуба −40%"
+    "price": "10 000 ₽ с человека · для членов клуба −40%",
+    "program": []
   }
 ]
 

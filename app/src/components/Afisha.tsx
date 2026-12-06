@@ -89,8 +89,8 @@ export default function Afisha({ onBook }: { onBook: (meeting?: string) => void 
                   </div>
                 )}
                 {e.price && (
-                  <div className="price">
-                    <b className="price-amt">
+                  <div className={`price${e.priceNote ? '' : ' price-wide'}`}>
+                    <b className={e.priceNote ? 'price-amt' : 'price-txt'}>
                       <Ed p={`events.${i}.price`}>{e.price}</Ed>
                     </b>
                     {e.priceNote && (
