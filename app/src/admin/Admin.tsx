@@ -131,6 +131,33 @@ async function ghPut(token: string, path: string, content: string, message: stri
   return out?.content?.sha || null
 }
 
+async function listVersions(token: string, path: string, limit = 5) {
+  const r = await fetch(
+    `https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(path)}&per_page=${limit}`,
+    { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } },
+  )
+  if (!r.ok) return []
+  const j = await r.json()
+  return (Array.isArray(j) ? j : []).map((x: any) => ({
+    sha: x.sha as string,
+    date: x.commit?.author?.date as string,
+    message: (x.commit?.message || '').split('\n')[0] as string,
+  }))
+}
+
+async function readFileAt(token: string, path: string, ref: string): Promise<string | null> {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${ref}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+  })
+  if (!r.ok) return null
+  const j = await r.json()
+  if (!j?.content) return null
+  const bin = atob(String(j.content).replace(/\s/g, ''))
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return new TextDecoder().decode(bytes)
+}
+
 async function remoteSha(token: string, path: string): Promise<string | null> {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
@@ -258,6 +285,29 @@ export default function Admin() {
       } else {
         setMsg('Ошибка: ' + explain(e))
       }
+    }
+    setBusy(false)
+  }
+
+  const rollback = async () => {
+    if (!token.trim()) return
+    if (!window.confirm('Вернуть предыдущую версию текстов? Текущие правки в кабинете будут потеряны.')) return
+    setBusy(true)
+    setMsg('Смотрим историю…')
+    try {
+      const vers = await listVersions(token.trim(), 'app/public/content.json', 6)
+      // первая запись — текущая версия, берём предыдущую
+      const prev = vers.find((v) => v.sha && v.sha !== baseSha) || vers[1]
+      if (!prev) throw new Error('История пуста')
+      const text = await readFileAt(token.trim(), 'app/public/content.json', prev.sha)
+      if (!text) throw new Error('Не удалось прочитать версию')
+      const j = JSON.parse(text)
+      const merged = { ...snapshot(), ...j }
+      applyContent(merged)
+      setD(merged)
+      setMsg('✅ Вернули версию от ' + new Date(prev.date).toLocaleString('ru-RU') + '. Нажмите «Опубликовать», чтобы применить.')
+    } catch (e: any) {
+      setMsg('Ошибка отката: ' + (e?.message || 'сеть'))
     }
     setBusy(false)
   }
@@ -406,6 +456,7 @@ export default function Admin() {
                   + вопрос в блок «Вопросы»
                 </button>
                 <button onClick={() => setSheet('img')}>картинки сайта</button>
+                <button onClick={() => { setSheet(null); rollback() }}>вернуть предыдущую версию</button>
                 <button onClick={() => setSheet('key')}>ключ GitHub</button>
                 <button
                   onClick={() => {
