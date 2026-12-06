@@ -95,7 +95,9 @@ function explain(e: any) {
   return m
 }
 
-async function ghPut(token: string, path: string, content: string, message: string) {
+type PutOpts = { expectSha?: string | null; force?: boolean }
+
+async function ghPut(token: string, path: string, content: string, message: string, opts: PutOpts = {}) {
   const url = `https://api.github.com/repos/${REPO}/contents/${path}`
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -103,7 +105,17 @@ async function ghPut(token: string, path: string, content: string, message: stri
     'Content-Type': 'application/json',
   }
   const head = await fetch(url, { headers })
-  const sha = head.ok ? (await head.json()).sha : undefined
+  const headJson = head.ok ? await head.json() : null
+  const sha = headJson?.sha
+
+  // Кто-то (например, техническая часть) уже обновил файл после того,
+  // как мы его открыли — не затираем чужие правки молча.
+  if (!opts.force && opts.expectSha && sha && sha !== opts.expectSha) {
+    const err: any = new Error('CONFLICT')
+    err.code = 'CONFLICT'
+    throw err
+  }
+
   const res = await fetch(url, {
     method: 'PUT',
     headers,
@@ -111,8 +123,21 @@ async function ghPut(token: string, path: string, content: string, message: stri
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new Error(`${res.status} ${body.message || 'GitHub отклонил запрос'}`)
+    const err: any = new Error(`${res.status} ${body.message || 'GitHub отклонил запрос'}`)
+    if (res.status === 409) err.code = 'CONFLICT'
+    throw err
   }
+  const out = await res.json().catch(() => null)
+  return out?.content?.sha || null
+}
+
+async function remoteSha(token: string, path: string): Promise<string | null> {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+  })
+  if (!r.ok) return null
+  const j = await r.json()
+  return j?.sha || null
 }
 
 export default function Admin() {
@@ -127,6 +152,8 @@ export default function Admin() {
   const [sheet, setSheet] = useState<null | 'key' | 'img' | 'more'>(null)
   const [d, setD] = useState<Any>(() => snapshot())
   const [hint, setHint] = useState(localStorage.getItem('zhiva_hint') !== '1')
+  const [baseSha, setBaseSha] = useState<string | null>(null)
+  const [conflict, setConflict] = useState(false)
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY) || ''
@@ -157,6 +184,7 @@ export default function Admin() {
         setD(merged)
       })
       .catch(() => {})
+    if (token.trim()) remoteSha(token.trim(), 'app/public/content.json').then(setBaseSha)
   }, [ok])
 
   const api: EditApi = useMemo(
@@ -204,7 +232,7 @@ export default function Admin() {
     [],
   )
 
-  const publish = async () => {
+  const publish = async (force = false) => {
     if (!token.trim()) {
       setSheet('key')
       setMsg('Вставьте ключ GitHub — без него сайт не обновится.')
@@ -212,11 +240,45 @@ export default function Admin() {
     }
     setBusy(true)
     setMsg('Публикуем…')
+    setConflict(false)
     try {
-      await ghPut(token.trim(), 'app/public/content.json', b64text(JSON.stringify(d, null, 2)), 'Правка сайта из личного кабинета')
+      const sha = await ghPut(
+        token.trim(),
+        'app/public/content.json',
+        b64text(JSON.stringify(d, null, 2)),
+        'Правка сайта из личного кабинета',
+        { expectSha: force ? null : baseSha },
+      )
+      if (sha) setBaseSha(sha)
       setMsg('✅ Опубликовано. Сайт обновится через минуту.')
     } catch (e: any) {
-      setMsg('Ошибка: ' + explain(e))
+      if (e?.code === 'CONFLICT') {
+        setConflict(true)
+        setMsg('Сайт уже обновили с другого устройства — выберите, что делать.')
+      } else {
+        setMsg('Ошибка: ' + explain(e))
+      }
+    }
+    setBusy(false)
+  }
+
+  const reloadRemote = async () => {
+    setConflict(false)
+    setBusy(true)
+    setMsg('Загружаем свежую версию…')
+    try {
+      const r = await fetch(`${import.meta.env.BASE_URL}content.json?v=` + Date.now(), { cache: 'no-store' })
+      const j = r.ok ? await r.json() : null
+      if (j) {
+        const merged = { ...snapshot(), ...j }
+        applyContent(merged)
+        setD(merged)
+      }
+      const sha = await remoteSha(token.trim(), 'app/public/content.json')
+      setBaseSha(sha)
+      setMsg('Взяли свежую версию сайта. Правьте заново.')
+    } catch (e: any) {
+      setMsg('Не получилось обновить: ' + (e?.message || 'сеть'))
     }
     setBusy(false)
   }
@@ -377,8 +439,26 @@ export default function Admin() {
         </div>
       )}
 
+      {conflict && (
+        <div className="conflict">
+          <b>Сайт уже обновили с другого устройства</b>
+          <p>
+            Пока вы правили, кто-то (например, техническая часть) опубликовал изменения. Если опубликовать
+            сейчас — чужие правки пропадут.
+          </p>
+          <div className="conflict-btns">
+            <button className="primary" onClick={reloadRemote} disabled={busy}>
+              Взять свежую версию
+            </button>
+            <button onClick={() => publish(true)} disabled={busy}>
+              Всё равно опубликовать моё
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="adm-bar">
-        <button className="primary" disabled={busy} onClick={publish}>
+        <button className="primary" disabled={busy} onClick={() => publish()}>
           {busy ? 'Публикуем…' : 'Опубликовать'}
         </button>
         <button onClick={() => api.add('events', null)}>+ встреча</button>
