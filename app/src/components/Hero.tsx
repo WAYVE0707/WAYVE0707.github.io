@@ -25,7 +25,7 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
               </Ed>
             ) : (
               <>
-                {line1}
+                {line1}{' '}
                 <br />
                 <em>{line2}</em>
               </>

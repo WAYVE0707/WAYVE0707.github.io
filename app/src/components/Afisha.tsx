@@ -1,6 +1,7 @@
 import { site, afisha, events } from '../content'
 import { splitEvents, isPast } from '../schedule'
 import { Ed, EdBtn, useEdit } from '../edit'
+import { downloadICS } from '../calendar'
 
 export default function Afisha({ onBook }: { onBook: (meeting?: string) => void }) {
   const edit = useEdit()
@@ -111,14 +112,25 @@ export default function Afisha({ onBook }: { onBook: (meeting?: string) => void 
                   <Ed p={`events.${i}.status`}>{e.status}</Ed>
                 </span>
                 {e.statusKind === 'open' && e.date ? (
-                  <button
-                    className="btn btn-grad"
-                    onClick={() =>
-                      onBook(`${e.day} ${e.month} (${e.weekday})${e.time ? `, ${e.time}` : ''} — ${e.place}`)
-                    }
-                  >
-                    Записаться
-                  </button>
+                  <>
+                    <button
+                      className="btn btn-grad"
+                      onClick={() =>
+                        onBook(`${e.day} ${e.month} (${e.weekday})${e.time ? `, ${e.time}` : ''} — ${e.place}`)
+                      }
+                    >
+                      Записаться
+                    </button>
+                    {e.time && (
+                      <button className="btn-cal" onClick={() => downloadICS(e)} title="Добавить в календарь">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="16" rx="3" />
+                          <path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4" />
+                        </svg>
+                        В календарь
+                      </button>
+                    )}
+                  </>
                 ) : (
                   <a className="btn btn-ghost" href={site.tg} target="_blank" rel="noreferrer">
                     Узнать дату

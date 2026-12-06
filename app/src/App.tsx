@@ -11,12 +11,20 @@ import Footer from './components/Footer'
 import Modal from './components/Modal'
 import LeadForm from './components/LeadForm'
 import { EditCtx, type EditApi } from './edit'
+import { initReveal } from './reveal'
+import { applySeo } from './seo'
 
 export default function App({ edit }: { edit?: EditApi | null }) {
   const [scrolled, setScrolled] = useState(false)
   const [modal, setModal] = useState<null | 'book' | 'ask'>(null)
   const [bookFor, setBookFor] = useState<string | null>(null)
   const editing = !!edit?.on
+
+  useEffect(() => {
+    applySeo()
+    const t = setTimeout(initReveal, 120)
+    return () => clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 520)
