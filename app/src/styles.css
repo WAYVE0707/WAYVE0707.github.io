@@ -74,6 +74,9 @@ nav{position:sticky;top:0;z-index:50;background:rgba(10,15,13,.55);backdrop-filt
 .next li{display:flex;gap:9px;align-items:flex-start}
 .next li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--g2);margin-top:8px;flex:none}
 .next .place{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.next .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;margin-top:12px;padding:7px 13px;border-radius:10px;background:linear-gradient(180deg,rgba(90,211,189,.14),rgba(90,211,189,.07));border:1px solid rgba(90,211,189,.3)}
+.next .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:20px;font-weight:600;line-height:1.1;color:#d8fbf1;white-space:nowrap}
+.next .price .price-note{font-size:12px;line-height:1.35;color:#a6ded0}
 .next .btn{width:100%;margin-top:16px}
 .next .btn-grad{background:rgba(255,255,255,.07);color:#f7f2e7;border:1px solid rgba(226,214,190,.28);box-shadow:none;font-weight:400}
 .next .btn-grad:hover{background:rgba(255,255,255,.12);border-color:rgba(226,214,190,.45)}
