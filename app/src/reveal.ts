@@ -8,7 +8,9 @@ export function initReveal() {
   if (document.body.classList.contains('site-editing')) return
 
   const targets: HTMLElement[] = []
-  document.querySelectorAll<HTMLElement>('section .wrap > *, .ev, .card, .past-item, .signup .panel').forEach((el) => {
+  const sel =
+    'section.wrap > .sec-head, section > .wrap > .sec-head, .ev, .card, .past-item, .signup .panel, .how .step, .practice li'
+  document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
     if (el.closest('.hero')) return
     targets.push(el)
   })
@@ -34,4 +36,26 @@ export function initReveal() {
     el.style.transitionDelay = Math.min(sib, 4) * 55 + 'ms'
     io.observe(el)
   })
+
+  // Страховка: при прыжке по якорю или резкой прокрутке промежуточные блоки
+  // не проходят через экран и остались бы невидимыми — догоняем по положению.
+  let raf = 0
+  const catchUp = () => {
+    raf = 0
+    const h = window.innerHeight
+    targets.forEach((el) => {
+      if (el.classList.contains('rv-in')) return
+      if (el.getBoundingClientRect().top < h * 0.92) {
+        el.classList.add('rv-in')
+        io.unobserve(el)
+      }
+    })
+  }
+  const onScroll = () => {
+    if (raf) return
+    raf = requestAnimationFrame(catchUp)
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll, { passive: true })
+  setTimeout(catchUp, 1200)
 }
