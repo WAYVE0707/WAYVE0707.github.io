@@ -181,6 +181,8 @@ export default function Admin() {
   const [hint, setHint] = useState(localStorage.getItem('zhiva_hint') !== '1')
   const [baseSha, setBaseSha] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [draftAt, setDraftAt] = useState<string>('')
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY) || ''
@@ -214,10 +216,57 @@ export default function Admin() {
     if (token.trim()) remoteSha(token.trim(), 'app/public/content.json').then(setBaseSha)
   }, [ok])
 
+  // Черновик хранится в браузере: если случайно закрыть вкладку — правки не пропадут
+  useEffect(() => {
+    if (!ok || !dirty) return
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem('zhiva_draft', JSON.stringify(d))
+        const now = new Date().toLocaleString('ru-RU')
+        localStorage.setItem('zhiva_draft_at', now)
+        setDraftAt(now)
+      } catch {}
+    }, 700)
+    return () => clearTimeout(t)
+  }, [d, dirty, ok])
+
+  // при открытии кабинета — предложить восстановить неопубликованный черновик
+  useEffect(() => {
+    if (!ok) return
+    const raw = localStorage.getItem('zhiva_draft')
+    if (!raw) return
+    try {
+      const draft = JSON.parse(raw)
+      const at = localStorage.getItem('zhiva_draft_at') || ''
+      if (window.confirm(`Есть неопубликованный черновик от ${at}.\nВосстановить его?`)) {
+        applyContent(draft)
+        setD(draft)
+        setDirty(true)
+      } else {
+        localStorage.removeItem('zhiva_draft')
+        localStorage.removeItem('zhiva_draft_at')
+      }
+    } catch {
+      localStorage.removeItem('zhiva_draft')
+    }
+  }, [ok])
+
+  // предупреждение при закрытии вкладки с неопубликованными правками
+  useEffect(() => {
+    if (!dirty) return
+    const h = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
+
   const api: EditApi = useMemo(
     () => ({
       on: true,
       set: (path: string, value: any) => {
+        setDirty(true)
         setD((prev: Any) => {
           const next = clone(prev)
           setPath(next, path, value)
@@ -226,6 +275,7 @@ export default function Admin() {
         })
       },
       del: (path: string) => {
+        setDirty(true)
         setD((prev: Any) => {
           const next = clone(prev)
           const keys = path.split('.')
@@ -237,6 +287,7 @@ export default function Admin() {
         })
       },
       add: (path: string, value: any) => {
+        setDirty(true)
         setD((prev: Any) => {
           const next = clone(prev)
           const arr = getArr(next, path)
@@ -277,6 +328,10 @@ export default function Admin() {
         { expectSha: force ? null : baseSha },
       )
       if (sha) setBaseSha(sha)
+      setDirty(false)
+      localStorage.removeItem('zhiva_draft')
+      localStorage.removeItem('zhiva_draft_at')
+      setDraftAt('')
       setMsg('✅ Опубликовано. Сайт обновится через минуту.')
     } catch (e: any) {
       if (e?.code === 'CONFLICT') {
@@ -514,6 +569,11 @@ export default function Admin() {
         </button>
         <button onClick={() => api.add('events', null)}>+ встреча</button>
         <button onClick={() => setSheet(sheet === 'more' ? null : 'more')}>ещё ⋯</button>
+        {dirty && (
+          <span className="unsaved" title={draftAt ? 'Черновик сохранён в браузере ' + draftAt : ''}>
+            не опубликовано
+          </span>
+        )}
       </div>
     </div>
   )
