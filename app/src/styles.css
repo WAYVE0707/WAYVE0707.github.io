@@ -74,9 +74,9 @@ nav{position:sticky;top:0;z-index:50;background:rgba(10,15,13,.55);backdrop-filt
 .next li{display:flex;gap:9px;align-items:flex-start}
 .next li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--g2);margin-top:8px;flex:none}
 .next .place{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
-.next .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;margin-top:12px;padding:7px 13px;border-radius:10px;background:linear-gradient(180deg,rgba(90,211,189,.14),rgba(90,211,189,.07));border:1px solid rgba(90,211,189,.3)}
-.next .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:20px;font-weight:600;line-height:1.1;color:#d8fbf1;white-space:nowrap}
-.next .price .price-note{font-size:12px;line-height:1.35;color:#a6ded0}
+.next .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;margin-top:12px;padding:2px 0 2px 13px;border-left:2px solid rgba(227,194,147,.45)}
+.next .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:21px;font-weight:600;line-height:1.1;color:#fdf4e2;white-space:nowrap}
+.next .price .price-note{font-size:12px;line-height:1.35;color:rgba(232,214,182,.85)}
 .next .btn{width:100%;margin-top:16px}
 .next .btn-grad{background:rgba(255,255,255,.07);color:#f7f2e7;border:1px solid rgba(226,214,190,.28);box-shadow:none;font-weight:400}
 .next .btn-grad:hover{background:rgba(255,255,255,.12);border-color:rgba(226,214,190,.45)}
@@ -292,13 +292,13 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
   color:#fbf6ea;margin-bottom:8px;text-shadow:0 1px 14px rgba(0,0,0,.5);
 }
 .ev p{
-  font-size:14.5px;line-height:1.62;color:#c3ccc2;margin:0 0 14px;max-width:58ch;
+  font-size:15px;line-height:1.62;color:#ccd5cb;margin:0 0 14px;max-width:58ch;
   text-shadow:0 1px 10px rgba(0,0,0,.35);
 }
 
 .ev .meta{
   display:flex;gap:0;flex-wrap:wrap;align-items:center;
-  font-size:12.5px;letter-spacing:.015em;color:#a7b3a8;
+  font-size:13px;letter-spacing:.015em;color:#b2beb2;
 }
 .ev .meta span{position:relative;padding-right:16px}
 .ev .meta span + span{padding-left:16px}
@@ -310,7 +310,7 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
 
 .ev .note{
   margin-top:10px;font-size:12.5px;letter-spacing:.02em;color:rgba(227,194,147,.92);
-  display:inline-flex;align-items:center;gap:8px;
+  display:flex;width:fit-content;align-items:center;gap:8px;
 }
 .ev .note::before{
   content:'';width:5px;height:5px;border-radius:50%;background:rgba(227,194,147,.85);
@@ -318,13 +318,13 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
 }
 
 .ev .price{
-  margin-top:13px;padding:7px 14px;border-radius:11px;
-  background:linear-gradient(180deg,rgba(90,211,189,.1),rgba(90,211,189,.045));
-  border:1px solid rgba(90,211,189,.22);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  display:flex;width:fit-content;align-items:baseline;flex-wrap:wrap;gap:3px 9px;
+  margin-top:11px;padding:2px 0 2px 13px;border-radius:0;
+  background:none;border:0;border-left:2px solid rgba(227,194,147,.45);
 }
-.ev .price .price-amt{font-size:19px;color:#e7fdf7;font-weight:500}
-.ev .price .price-note{font-size:11.8px;color:rgba(166,222,208,.82)}
+.ev .price .price-amt{font-size:21px;color:#fdf4e2;font-weight:500}
+.ev .price .price-note{font-size:12px;color:rgba(232,214,182,.85)}
+.ev .price .price-txt{font-size:13px;line-height:1.4;color:#f7ecd8;font-weight:500}
 
 .ev .side{gap:12px}
 .ev .chip{
@@ -333,9 +333,8 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
   background:rgba(226,214,190,.04);color:rgba(226,214,190,.75);
 }
 .ev .chip.open{
-  color:#c7f7ec;border-color:rgba(90,211,189,.4);
-  background:linear-gradient(180deg,rgba(90,211,189,.16),rgba(90,211,189,.07));
-  box-shadow:0 0 0 3px rgba(90,211,189,.05),inset 0 1px 0 rgba(255,255,255,.06);
+  color:rgba(196,236,226,.92);border-color:rgba(90,211,189,.26);
+  background:rgba(90,211,189,.07);
 }
 .ev .btn-grad{box-shadow:0 12px 30px -18px rgba(227,194,147,.8),inset 0 1px 0 rgba(255,255,255,.35)}
 
