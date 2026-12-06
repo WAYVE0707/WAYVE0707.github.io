@@ -17,6 +17,7 @@ export type Ev = {
   report?: string
   program?: string[]
   price?: string
+  priceNote?: string
   note?: string
 }
 
