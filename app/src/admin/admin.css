@@ -216,21 +216,21 @@
 .adm-bar{
   position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:8px;align-items:center;
   padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(8,12,10,.93);backdrop-filter:blur(16px) saturate(130%);
-  border-top:1px solid rgba(226,214,190,.14);
+  background:rgba(8,13,19,.97);
+  border-top:1px solid rgba(198,214,236,.14);
   overflow-x:auto;scrollbar-width:none;
 }
 .adm-bar::-webkit-scrollbar{display:none}
 .adm-bar button{
   flex:0 0 auto;padding:11px 14px;border-radius:10px;cursor:pointer;
   font-family:'Inter',system-ui,sans-serif;font-size:13px;white-space:nowrap;
-  background:rgba(255,255,255,.06);border:1px solid rgba(226,214,190,.14);color:#d7d0c2;
+  background:rgba(255,255,255,.06);border:1px solid rgba(198,214,236,.16);color:#dbe2ec;
 }
 .adm-bar button:hover{background:rgba(255,255,255,.11);color:#fff}
 .adm-bar .primary{
-  color:#08120f;font-weight:600;border:0;
-  background:linear-gradient(135deg,#6fe0c8,#4bbfa6);
-  box-shadow:0 8px 22px rgba(75,191,166,.28);
+  color:#16110a;font-weight:600;border:0;
+  background:linear-gradient(100deg,#f3ead9,#e0c9a4);
+  box-shadow:0 10px 26px -14px rgba(227,194,147,.7);
 }
 .adm-bar .primary:disabled{opacity:.6}
 
