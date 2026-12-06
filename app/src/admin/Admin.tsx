@@ -87,10 +87,11 @@ async function verifyToken(token: string): Promise<{ ok: boolean; msg?: string }
 
 function explain(e: any) {
   const m = String(e?.message || e)
-  if (/bad credentials|401/i.test(m)) return 'Ключ не подошёл: скопирован не полностью или истёк срок.'
+  const raw = ` (GitHub: ${m})`
+  if (/bad credentials|401/i.test(m)) return 'Ключ не подошёл: скопирован не полностью или истёк срок.' + raw
   if (/not accessible|403|forbidden/i.test(m))
-    return 'У ключа нет прав на запись. Нужны: Contents — Read and write и доступ к репозиторию WAYVE0707.github.io.'
-  if (/not found|404/i.test(m)) return 'Репозиторий не найден: проверьте, что ключ выдан на WAYVE0707.github.io.'
+    return 'У ключа нет права записи в репозиторий — включите Contents: Read and write и выберите репозиторий WAYVE0707.github.io.' + raw
+  if (/not found|404/i.test(m)) return 'Репозиторий не найден: ключ выдан не на WAYVE0707.github.io.' + raw
   return m
 }
 
@@ -281,10 +282,19 @@ export default function Admin() {
           />
           {err && <b className="err">{err}</b>}
           <button onClick={enter}>Войти</button>
-          <small className="login-hint">
-            Ключ: GitHub → Settings → Developer settings → Fine-grained tokens → Contents: Read and write.
-            Ключ хранится только в вашем браузере.
-          </small>
+          <details className="login-help">
+            <summary>Как выдать права ключу</summary>
+            <p>
+              <b>Простой способ — обычный (classic) ключ:</b> github.com/settings/tokens/new → галочка
+              <b> repo</b> → Generate token → скопировать <b>ghp_…</b>
+            </p>
+            <p>
+              <b>Если fine-grained:</b> Repository access → <b>Only select repositories</b> →
+              WAYVE0707.github.io; Permissions → Contents → <b>Read and write</b>.
+              Вариант «Public repositories» даёт только чтение — с ним запись не работает.
+            </p>
+            <p>Ключ хранится только в вашем браузере.</p>
+          </details>
         </div>
       </div>
     )
