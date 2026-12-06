@@ -13,7 +13,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,6 +24,6 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           OWNER_ID: ${{ secrets.OWNER_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_SECONDS: '20400'      # 5 ч 40 мин
+          RUN_SECONDS: '21000'      # 5 ч 50 мин
           STATE_FILE: ${{ runner.temp }}/state.json
         run: python bot/jiva_bot.py
