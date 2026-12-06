@@ -5,8 +5,6 @@ import { site, nav, afisha, hero, next, events, practice, steps, signup, forms, 
 import type { EditApi } from '../edit'
 
 const REPO = 'WAYVE0707/WAYVE0707.github.io'
-const LOGIN = 'JIVA'
-const PASS = 'TOOR'
 const TOKEN_KEY = 'zhiva_gh_token'
 
 type Any = Record<string, any>
@@ -67,6 +65,26 @@ function newEvent() {
   }
 }
 
+const cleanKey = (s: string) => s.replace(/[^\x20-\x7E]/g, '').trim()
+
+async function verifyToken(token: string): Promise<{ ok: boolean; msg?: string }> {
+  const key = cleanKey(token)
+  if (!key) return { ok: false, msg: 'Ключ пустой или содержит лишние символы.' }
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, {
+      headers: { Authorization: `Bearer ${key}`, Accept: 'application/vnd.github+json' },
+    })
+    if (r.status === 401) return { ok: false, msg: 'Ключ неверный или истёк — создайте новый.' }
+    if (r.status === 404) return { ok: false, msg: 'Ключ не видит репозиторий: выдайте доступ к WAYVE0707.github.io.' }
+    if (!r.ok) return { ok: false, msg: `GitHub ответил ${r.status}. Попробуйте позже.` }
+    const j = await r.json()
+    if (!j?.permissions?.push) return { ok: false, msg: 'У ключа только чтение. Нужно право Contents: Read and write.' }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, msg: 'Нет связи с GitHub: ' + (e?.message || 'сеть') }
+  }
+}
+
 function explain(e: any) {
   const m = String(e?.message || e)
   if (/bad credentials|401/i.test(m)) return 'Ключ не подошёл: скопирован не полностью или истёк срок.'
@@ -97,9 +115,9 @@ async function ghPut(token: string, path: string, content: string, message: stri
 }
 
 export default function Admin() {
-  const [ok, setOk] = useState(sessionStorage.getItem('zhiva_adm') === '1')
-  const [login, setLogin] = useState('')
-  const [pass, setPass] = useState('')
+  const [ok, setOk] = useState(false)
+  const [checking, setChecking] = useState(true)
+  const [keyInput, setKeyInput] = useState('')
   const [err, setErr] = useState('')
 
   const [token, setToken] = useState(localStorage.getItem(TOKEN_KEY) || '')
@@ -108,6 +126,24 @@ export default function Admin() {
   const [sheet, setSheet] = useState<null | 'key' | 'img' | 'more'>(null)
   const [d, setD] = useState<Any>(() => snapshot())
   const [hint, setHint] = useState(localStorage.getItem('zhiva_hint') !== '1')
+
+  useEffect(() => {
+    const saved = localStorage.getItem(TOKEN_KEY) || ''
+    if (!saved.trim()) {
+      setChecking(false)
+      return
+    }
+    verifyToken(saved).then((r) => {
+      if (r.ok) {
+        setToken(saved)
+        setOk(true)
+      } else {
+        localStorage.removeItem(TOKEN_KEY)
+        setToken('')
+      }
+      setChecking(false)
+    })
+  }, [])
 
   useEffect(() => {
     if (!ok) return
@@ -202,26 +238,53 @@ export default function Admin() {
     setBusy(false)
   }
 
+  if (checking) {
+    return (
+      <div className="login">
+        <div className="login-card">
+          <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="ЖИВА" />
+          <p>Проверяем доступ…</p>
+        </div>
+      </div>
+    )
+  }
+
   if (!ok) {
+    const enter = async () => {
+      setErr('')
+      if (!keyInput.trim()) {
+        setErr('Вставьте ключ GitHub')
+        return
+      }
+      const r = await verifyToken(keyInput)
+      if (!r.ok) {
+        setErr(r.msg || 'Не пускает')
+        return
+      }
+      localStorage.setItem(TOKEN_KEY, cleanKey(keyInput))
+      setToken(cleanKey(keyInput))
+      setOk(true)
+    }
+
     return (
       <div className="login">
         <div className="login-card">
           <img src={`${import.meta.env.BASE_URL}logo-mark.png`} alt="ЖИВА" />
           <h1>Личный кабинет</h1>
-          <p>Клуб ЖИВА · управление сайтом</p>
-          <input placeholder="Логин" value={login} onChange={(e) => setLogin(e.target.value)} />
-          <input placeholder="Пароль" type="password" value={pass} onChange={(e) => setPass(e.target.value)} />
+          <p>Вход по ключу GitHub — он и есть пароль</p>
+          <input
+            placeholder="github_pat_…"
+            type="password"
+            value={keyInput}
+            onChange={(e) => setKeyInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && enter()}
+          />
           {err && <b className="err">{err}</b>}
-          <button
-            onClick={() => {
-              if (login.trim().toUpperCase() === LOGIN && pass === PASS) {
-                sessionStorage.setItem('zhiva_adm', '1')
-                setOk(true)
-              } else setErr('Неверный логин или пароль')
-            }}
-          >
-            Войти
-          </button>
+          <button onClick={enter}>Войти</button>
+          <small className="login-hint">
+            Ключ: GitHub → Settings → Developer settings → Fine-grained tokens → Contents: Read and write.
+            Ключ хранится только в вашем браузере.
+          </small>
         </div>
       </div>
     )
@@ -274,9 +337,10 @@ export default function Admin() {
                 <button onClick={() => setSheet('key')}>ключ GitHub</button>
                 <button
                   onClick={() => {
-                    sessionStorage.removeItem('zhiva_adm')
-                    location.hash = ''
-                    location.reload()
+                    localStorage.removeItem(TOKEN_KEY)
+                    setToken('')
+                    setOk(false)
+                    setSheet(null)
                   }}
                 >
                   выйти из кабинета
