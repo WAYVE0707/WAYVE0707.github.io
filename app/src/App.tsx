@@ -53,14 +53,17 @@ export default function App({ edit }: { edit?: EditApi | null }) {
           if (a) e.preventDefault()
         }}
       >
+        <a className="skip" href="#afisha">Перейти к анонсу встреч</a>
         <Nav onAsk={openAsk} />
-        <Hero onBook={openBook} onAsk={openAsk} />
-        <Afisha onBook={openBook} />
-        <Practice />
-        <PastMeetings />
-        <HowItGoes />
-        <Signup onBook={openBook} onAsk={openAsk} />
-        <Faq />
+        <main id="main">
+          <Hero onBook={openBook} onAsk={openAsk} />
+          <Afisha onBook={openBook} />
+          <Practice />
+          <PastMeetings />
+          <HowItGoes />
+          <Signup onBook={openBook} onAsk={openAsk} />
+          <Faq />
+        </main>
         <Footer />
         {!editing && (
           <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk} aria-label="Задать вопрос">
