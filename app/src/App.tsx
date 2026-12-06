@@ -55,7 +55,10 @@ export default function App({ edit }: { edit?: EditApi | null }) {
         <Faq />
         <Footer />
         {!editing && (
-          <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk}>
+          <button className={scrolled ? 'fab on' : 'fab'} onClick={openAsk} aria-label="Задать вопрос">
+            <svg className="fab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-2.8-.4L4 21l1.5-4.2A8.3 8.3 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4Z"/>
+            </svg>
             <span>Задать вопрос</span>
           </button>
         )}
