@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import Admin from './admin/Admin'
+import Boundary from './Boundary'
 import './fonts.css'
 import './styles.css'
 import './admin/admin.css'
@@ -15,7 +16,7 @@ const isAdmin = location.hash.startsWith('#admin')
 async function boot() {
   if (!isAdmin) await loadContent()
   ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>{isAdmin ? <Admin /> : <App />}</React.StrictMode>,
+    <React.StrictMode>{isAdmin ? <Admin /> : <Boundary><App /></Boundary>}</React.StrictMode>,
   )
 }
 
