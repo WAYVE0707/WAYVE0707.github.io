@@ -41,10 +41,30 @@ export function ruDate(iso?: string) {
   return `${d} ${MONTHS_GEN[m - 1]}`
 }
 
+// «14:00–16:00» → 16:00; если время не разобрать — null
+function endMinutes(time?: string): number | null {
+  if (!time) return null
+  const m = time.match(/(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})/) || time.match(/(\d{1,2}):(\d{2})/)
+  if (!m) return null
+  const h = Number(m[3] ?? m[1])
+  const min = Number(m[4] ?? m[2])
+  if (!Number.isFinite(h) || !Number.isFinite(min)) return null
+  return h * 60 + min
+}
+
 export function isPast(e: Ev, today = todayISO()) {
   if (e.statusKind === 'done') return true
   const end = e.dateEnd || e.date
   if (end && end < today) return true
+  // сегодняшняя встреча становится прошедшей, когда её время закончилось (+30 мин запаса),
+  // иначе карточка весь вечер обещает встречу, которая уже прошла
+  if (end && end === today && !e.dateEnd) {
+    const em = endMinutes(e.time)
+    if (em !== null) {
+      const now = new Date()
+      if (now.getHours() * 60 + now.getMinutes() > em + 30) return true
+    }
+  }
   return false
 }
 
