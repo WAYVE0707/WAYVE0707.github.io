@@ -159,7 +159,7 @@ def handle_update(u):
         api("sendMessage", chat_id=from_id,
             text="Здравствуйте! Это клуб ЖИВА 🌿\n\n"
                  "Напишите свой вопрос — ответим здесь же.\n"
-                 "Записаться на живую встречу: https://wayve0707.github.io/zhiva-afisha/")
+                 "Записаться на живую встречу: https://clubjiva.ru/")
 
     who = ("@" + msg["from"]["username"]) if msg["from"].get("username") else \
           " ".join(filter(None, [msg["from"].get("first_name"), msg["from"].get("last_name")]))
@@ -202,38 +202,26 @@ def telegram_loop():
 # ---------- ntfy: заявки с сайта ----------
 
 def ntfy_loop():
-    first = not STATE_DATA.get("ntfy_id")
+    first_cutoff = 0
+    if not STATE_DATA.get("ntfy_id"):
+        # Состояния нет (самый первый запуск или кэш GitHub не нашёлся).
+        # Не выбрасываем всё подряд: берём заявки за последние 6 часов — те, что пришли,
+        # пока бот спал, тоже должны дойти до владельца.
+        first_cutoff = int(time.time() - 6 * 3600)
     while True:
         if RUN_SECONDS and time.time() - STARTED_AT > RUN_SECONDS:
             return
         try:
-            params = {"poll": "1", "since": "all"}
             if STATE_DATA.get("ntfy_id"):
                 params = {"poll": "1", "since": STATE_DATA["ntfy_id"]}
+            elif first_cutoff:
+                params = {"poll": "1", "since": "6h"}
+            else:
+                params = {"poll": "1", "since": "all"}
             url = NTFY + "?" + urllib.parse.urlencode(params)
             req = urllib.request.Request(url, headers={"User-Agent": "jiva-bot"})
             with urllib.request.urlopen(req, timeout=40) as r:
                 raw = r.read().decode("utf-8", "ignore")
-            if first:
-                # первый запуск: запоминаем последнее сообщение, старое не пересылаем
-                last_id = ""
-                for line in raw.splitlines():
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        ev = json.loads(line)
-                    except Exception:
-                        continue
-                    if ev.get("event") == "message" and ev.get("id"):
-                        last_id = ev["id"]
-                if last_id:
-                    STATE_DATA["ntfy_id"] = last_id
-                    save_state(STATE_DATA)
-                    log("ntfy: старт с id %s, старые сообщения пропущены" % last_id)
-                first = False
-                time.sleep(3)
-                continue
             for line in raw.splitlines():
                 line = line.strip()
                 if not line:
@@ -244,13 +232,11 @@ def ntfy_loop():
                     continue
                 if ev.get("event") != "message":
                     continue
-                if RUN_SECONDS and int(ev.get("time") or 0) < START_TS - 5:
+                if first_cutoff and int(ev.get("time") or 0) < first_cutoff:
                     continue
                 mid = ev.get("id", "")
                 if not mid or mid == STATE_DATA.get("ntfy_id"):
                     continue
-                STATE_DATA["ntfy_id"] = mid
-                save_state(STATE_DATA)
                 title = ev.get("title") or "Заявка с сайта"
                 body = ev.get("message") or ""
                 contact = ""
@@ -265,9 +251,13 @@ def ntfy_loop():
                     disable_web_page_preview=True,
                     reply_markup={"inline_keyboard": buttons} if buttons else None)
                 if sent.get("ok"):
+                    STATE_DATA["ntfy_id"] = mid
+                    save_state(STATE_DATA)
                     log("ntfy lead forwarded: %s" % title)
                 else:
+                    # не отмечаем как прочитанную: заявка должна дойти, когда владелец откроет бота
                     log("НЕ ДОСТАВЛЕНО владельцу %s: %s — нажмите /start в боте" % (OWNER, sent.get("description")))
+                    time.sleep(60)
         except Exception as e:
             log("ntfy_loop: %s" % e)
         time.sleep(5)

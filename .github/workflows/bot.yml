@@ -3,7 +3,7 @@ name: JIVA bot
 # Бот живёт в облаке GitHub: не зависит от домашнего компьютера.
 on:
   schedule:
-    - cron: '0 */6 * * *'      # перезапуск каждые 6 часов
+    - cron: '0 * * * *'        # каждый час: если GitHub пропустит запуск, следующий подхватит через час
   workflow_dispatch:
 
 concurrency:
@@ -13,17 +13,26 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 358
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # состояние (последнее сообщение Telegram и заявки ntfy) должно переживать перезапуск,
+      # иначе бот при каждом старте забывает, что уже переслано, и теряет заявки за время простоя
+      - name: Restore bot state
+        uses: actions/cache@v4
+        with:
+          path: bot/state.json
+          key: jiva-state-${{ github.run_id }}
+          restore-keys: |
+            jiva-state-
       - name: Run bot
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           OWNER_ID: ${{ secrets.OWNER_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_SECONDS: '21000'      # 5 ч 50 мин
-          STATE_FILE: ${{ runner.temp }}/state.json
+          RUN_SECONDS: '3300'       # 55 минут
+          STATE_FILE: bot/state.json
         run: python bot/jiva_bot.py
