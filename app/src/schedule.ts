@@ -27,6 +27,20 @@ export function todayISO() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+
+const MONTHS_GEN = [
+  'января','февраля','марта','апреля','мая','июня',
+  'июля','августа','сентября','октября','ноября','декабря',
+]
+
+// «2026-12-16» → «16 декабря»
+export function ruDate(iso?: string) {
+  if (!iso) return ''
+  const [, m, d] = iso.split('-').map(Number)
+  if (!m || !d) return ''
+  return `${d} ${MONTHS_GEN[m - 1]}`
+}
+
 export function isPast(e: Ev, today = todayISO()) {
   if (e.statusKind === 'done') return true
   const end = e.dateEnd || e.date

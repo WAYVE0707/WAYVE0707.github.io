@@ -1,5 +1,5 @@
 import { hero, next, events } from '../content'
-import { splitEvents } from '../schedule'
+import { splitEvents, ruDate } from '../schedule'
 import { Ed, EdBtn, useEdit } from '../edit'
 
 export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () => void }) {
@@ -10,6 +10,25 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
   const upcomingReal = upcoming.find((e) => e.date)
   const lastPast = !upcomingReal && past.length > 0 ? past[0] : null
   const pastIdx = lastPast ? (events as any[]).indexOf(lastPast) : -1
+
+  // Карточка сверху не должна врать: если в анонсе уже другая встреча,
+  // показываем её (в кабинете поля остаются редактируемыми как раньше).
+  const stale = !!upcomingReal && !edit?.on && next.dateISO !== (upcomingReal.date || upcomingReal.dateEnd)
+  const card = stale
+    ? {
+        ...next,
+        date: ruDate(upcomingReal.date || upcomingReal.dateEnd),
+        weekday: upcomingReal.weekday,
+        time: upcomingReal.time,
+        place: upcomingReal.place,
+        address: '',
+        topics: upcomingReal.program?.length
+          ? upcomingReal.program
+          : [upcomingReal.text, upcomingReal.note].filter(Boolean) as string[],
+        price: upcomingReal.price || '',
+        priceNote: upcomingReal.priceNote || '',
+      }
+    : next
 
   return (
     <header className="hero" id="top">
@@ -92,40 +111,40 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
         ) : (
           <aside className="next">
             <div className="label">
-              <Ed p="next.label">{next.label}</Ed>
+              <Ed p="next.label">{card.label}</Ed>
             </div>
             <div className="date">
               <b>
-                <Ed p="next.date">{next.date}</Ed>
+                <Ed p="next.date">{card.date}</Ed>
               </b>{' '}
               <span className="time">
-                <Ed p="next.weekday">{next.weekday}</Ed>
+                <Ed p="next.weekday">{card.weekday}</Ed>
               </span>
             </div>
             <div className="when">
               <span className="time">
-                <Ed p="next.time">{next.time}</Ed>
+                <Ed p="next.time">{card.time}</Ed>
               </span>{' '}
-              · <Ed p="next.place">{next.place}</Ed>
+              · <Ed p="next.place">{card.place}</Ed>
             </div>
             <ul>
-              {next.topics.map((t, i) => (
+              {card.topics.map((t, i) => (
                 <li key={i}>
                   <Ed p={`next.topics.${i}`}>{t}</Ed>
                 </li>
               ))}
             </ul>
             <div className="place">
-              <Ed p="next.place">{next.place}</Ed> · <Ed p="next.address">{next.address}</Ed>
+              <Ed p="next.place">{card.place}</Ed>{card.address && <> · <Ed p="next.address">{card.address}</Ed></>}
             </div>
-            {next.price && (
+            {card.price && (
               <div className="price">
                 <b className="price-amt">
-                  <Ed p="next.price">{next.price}</Ed>
+                  <Ed p="next.price">{card.price}</Ed>
                 </b>
-                {next.priceNote && (
+                {card.priceNote && (
                   <span className="price-note">
-                    <Ed p="next.priceNote">{next.priceNote}</Ed>
+                    <Ed p="next.priceNote">{card.priceNote}</Ed>
                   </span>
                 )}
               </div>
