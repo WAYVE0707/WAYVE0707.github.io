@@ -52,10 +52,15 @@ function endMinutes(time?: string): number | null {
   return h * 60 + min
 }
 
+// дата считается только в формате 2026-12-16; если в кабинете вписали «16 декабря»,
+// не отправляем встречу в архив из-за строкового сравнения
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
 export function isPast(e: Ev, today = todayISO()) {
   if (e.statusKind === 'done') return true
   const end = e.dateEnd || e.date
-  if (end && end < today) return true
+  if (!end || !ISO_DATE.test(end)) return false
+  if (end < today) return true
   // сегодняшняя встреча становится прошедшей, когда её время закончилось (+30 мин запаса),
   // иначе карточка весь вечер обещает встречу, которая уже прошла
   if (end && end === today && !e.dateEnd) {

@@ -50,8 +50,9 @@ export function applyContent(data: Any) {
   if (data.hero) safeAssign(hero, data.hero)
   if (data.next) safeAssign(next, data.next)
   if (Array.isArray(data.events)) {
-    // фильтруем мусор: пустая или кривая запись из кабинета не должна ломать сайт
-    const clean = data.events.filter((e: Any) => e && typeof e === 'object' && e.title && (e.date || e.dateEnd))
+    // в кабинете новое событие может быть ещё пустым — его нельзя отбрасывать,
+    // иначе его нечем заполнить. Мусор отсеиваем только при загрузке с сервера (см. loadContent)
+    const clean = data.events.filter((e: Any) => e && typeof e === 'object')
     events.length = 0
     events.push(...clean)
   }
@@ -80,7 +81,13 @@ export async function loadContent() {
   try {
     const r = await fetch(`${import.meta.env.BASE_URL}content.json?v=` + Date.now(), { cache: 'no-store' })
     if (!r.ok) return
-    applyContent(await r.json())
+    const data = await r.json()
+    // защита от кривых данных в опубликованном content.json: событие без заголовка
+    // или без даты не должно ломать афишу
+    if (data && Array.isArray(data.events)) {
+      data.events = data.events.filter((e: Any) => e && typeof e === 'object' && e.title && (e.date || e.dateEnd))
+    }
+    applyContent(data)
   } catch {
     /* оставляем значения по умолчанию */
   }
