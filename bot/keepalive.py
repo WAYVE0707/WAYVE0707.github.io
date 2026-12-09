@@ -35,7 +35,7 @@ def log(msg: str) -> None:
 
 def gh(args: list[str]) -> tuple[int, str]:
     try:
-        p = subprocess.run([GH] + args, capture_output=True, text=True, timeout=60)
+        p = subprocess.run([GH] + args, capture_output=True, text=True, timeout=60, cwd=os.path.dirname(os.path.abspath(__file__)))
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except Exception as e:  # noqa: BLE001
         return 1, str(e)
@@ -80,7 +80,7 @@ def main() -> int:
             log(f"последний запуск завершился {mins:.0f} мин назад — поднимаю бота")
             break
 
-    code, out = gh(["workflow", "run", WORKFLOW, "--ref", "main"])
+    code, out = gh(["workflow", "run", WORKFLOW, "--ref", "main", "-R", REPO])
     if code == 0:
         log("бот запущен вручную (workflow_dispatch)")
         return 0
