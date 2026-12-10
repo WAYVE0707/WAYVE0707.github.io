@@ -93,7 +93,7 @@ export const events = [
     "time": "14:00–16:00",
     "place": "Анапа, ул. Гоголя 8, верхний зал",
     "status": "идёт запись",
-    "statusKind": "open",
+    "statusKind": "done",
     "date": "2026-12-09",
     "report": "",
     "note": "Сбор гостей в 13:45",
