@@ -3,10 +3,20 @@ name: JIVA bot
 # Бот живёт в облаке GitHub: не зависит от домашнего компьютера.
 on:
   schedule:
-    # три раза в час: GitHub регулярно пропускает cron целиком (10.12.2026 не запускал 13 часов),
-    # а один запуск живёт 55 минут — очередь concurrency поднимает следующий сразу после предыдущего
+    # Это страховка. Основной режим — цепочка: каждый запуск сам ставит следующий,
+    # потому что GitHub массово пропускает cron (14–15.12.2026 не запускал бота 20 часов).
     - cron: '7,27,47 * * * *'
   workflow_dispatch:
+    inputs:
+      run_seconds:
+        description: 'Сколько секунд держать бота (по умолчанию 3300 = 55 минут)'
+        required: false
+        default: '3300'
+
+# actions: write нужно, чтобы запуск мог поставить следующий запуск
+permissions:
+  contents: read
+  actions: write
 
 concurrency:
   group: jiva-bot
@@ -35,6 +45,31 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           OWNER_ID: ${{ secrets.OWNER_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_SECONDS: '3300'       # 55 минут
+          RUN_SECONDS: ${{ github.event.inputs.run_seconds || '3300' }}
           STATE_FILE: bot/state.json
         run: python bot/jiva_bot.py
+
+      # Цепочка: пока окно 07:00–23:00 МСК, бот работает без пауз и не зависит от cron.
+      # Ночью не цепляемся — заявки за ночь бот заберёт из очереди первым утренним запуском.
+      - name: Chain next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          hour=$(TZ=Europe/Moscow date +%-H)
+          if [ "$hour" -lt 7 ] || [ "$hour" -ge 23 ]; then
+            echo "ночное окно ($hour ч МСК) — следующий запуск поднимет cron"
+            exit 0
+          fi
+          created=$(gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json createdAt --jq .createdAt 2>/dev/null || echo "")
+          if [ -n "$created" ] && [ "${{ job.status }}" != "success" ]; then
+            started=$(date -u -d "$created" +%s 2>/dev/null || echo 0)
+            elapsed=$(( $(date -u +%s) - started ))
+            if [ "$elapsed" -lt 300 ]; then
+              echo "запуск упал через ${elapsed}s — цепочку не тянем, ждём cron"
+              exit 0
+            fi
+          fi
+          gh workflow run bot.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "следующий запуск поставлен"
