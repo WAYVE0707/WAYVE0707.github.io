@@ -114,7 +114,7 @@ export const events = [
     "time": "14:00–16:00",
     "place": "Анапа, Су-Псех, ул. Прибрежная 31",
     "status": "идёт запись",
-    "statusKind": "open",
+    "statusKind": "done",
     "date": "2026-12-16",
     "report": "",
     "note": "Сбор гостей в 13:45",
