@@ -18,8 +18,9 @@ export default function LeadForm({
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'ok'>('idle')
 
-  const meeting =
-    meetingProp || `${next.date} (${next.weekday}), ${next.time} — ${next.place}, ${next.address}`
+  // адрес может лежать и в place, и в отдельном поле — пустые части не печатаем
+  const meetPlace = [next.place, next.address].filter(Boolean).join(', ')
+  const meeting = meetingProp || `${next.date} (${next.weekday}), ${next.time} — ${meetPlace}`
   const text =
     kind === 'book'
       ? `Встреча: ${meeting}\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}${message ? `\nКомментарий: ${message}` : ''}`
@@ -78,7 +79,7 @@ export default function LeadForm({
       <div className="top">
         <h3>{cfg.title}</h3>
       </div>
-      <p className="sub">{kind === 'book' && meetingProp ? meetingProp : cfg.sub}</p>
+      <p className="sub">{kind === 'book' ? meeting : cfg.sub}</p>
       <form onSubmit={submit}>
         <div className="field">
           <label htmlFor="f-name">Как вас зовут</label>
