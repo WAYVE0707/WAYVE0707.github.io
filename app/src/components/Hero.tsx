@@ -124,8 +124,7 @@ export default function Hero({ onBook, onAsk }: { onBook: () => void; onAsk: () 
             <div className="when">
               <span className="time">
                 <Ed p="next.time">{card.time}</Ed>
-              </span>{' '}
-              · <Ed p="next.place">{card.place}</Ed>
+              </span>
             </div>
             <ul>
               {card.topics.map((t, i) => (
