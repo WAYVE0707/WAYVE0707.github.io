@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { site, forms, next } from '../content'
+import { splitEvents } from '../schedule'
 
 type Kind = 'book' | 'ask'
 
@@ -18,9 +19,15 @@ export default function LeadForm({
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'ok'>('idle')
 
-  // адрес может лежать и в place, и в отдельном поле — пустые части не печатаем
+  // форма открыта не с карточки встречи: берём ближайшую будущую встречу,
+  // а не поля анонса next — иначе после прошедшей даты форма пишет вчерашнюю встречу
+  const nearest = splitEvents().upcoming.find((e) => e.date || e.dateEnd)
   const meetPlace = [next.place, next.address].filter(Boolean).join(', ')
-  const meeting = meetingProp || `${next.date} (${next.weekday}), ${next.time} — ${meetPlace}`
+  const meeting =
+    meetingProp ||
+    (nearest
+      ? `${nearest.day} ${nearest.month} (${nearest.weekday})${nearest.time ? `, ${nearest.time}` : ''} — ${nearest.place}`
+      : `${next.date} (${next.weekday})${next.time ? `, ${next.time}` : ''} — ${meetPlace}`)
   const text =
     kind === 'book'
       ? `Встреча: ${meeting}\nИмя: ${name || '—'}\nКонтакт: ${contact || '—'}${message ? `\nКомментарий: ${message}` : ''}`
