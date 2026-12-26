@@ -81,7 +81,7 @@ nav{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(8,13
 .next li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--g2);margin-top:8px;flex:none}
 .next .place{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
 .next .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;margin-top:12px;padding:7px 13px;border-radius:10px;background:linear-gradient(180deg,rgba(96,132,190,.22),rgba(58,84,132,.14));border:1px solid rgba(122,164,224,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.next .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:20px;font-weight:600;line-height:1.1;color:#e6efff;white-space:nowrap}
+.next .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:20px;font-weight:600;line-height:1.15;color:#e6efff;white-space:normal}
 .next .price .price-note{font-size:12px;line-height:1.35;color:#aec6ea}
 .next .btn{width:100%;margin-top:16px}
 .next .btn-grad{background:rgba(255,255,255,.07);color:#f7f2e7;border:1px solid rgba(226,214,190,.28);box-shadow:none;font-weight:400}
@@ -253,6 +253,7 @@ footer{border-top:1px solid var(--line2);padding:54px 0 36px;background:rgba(8,1
 .ev .price .price-amt{font-family:'Cormorant',Georgia,serif;font-size:20px;font-weight:600;line-height:1;color:#e6efff;letter-spacing:.01em;white-space:nowrap}
 .ev .price .price-txt{font-size:13px;line-height:1.4;color:#e6efff;font-weight:500;white-space:normal}
 .ev .price .price-note{font-size:12px;line-height:1.35;color:#aec6ea;letter-spacing:.01em}
+@media(max-width:640px){.next .price{padding:5px 11px;gap:3px 7px}.next .price .price-amt{font-size:18px}.next .price .price-note{font-size:11.5px}}
 @media(max-width:640px){.ev .note{font-size:13px}.ev .price{padding:5px 11px;gap:3px 7px}.ev .price .price-amt{font-size:18px}.ev .price .price-note{font-size:11.5px}}
 
 /* ── Появление блоков при прокрутке ─────────────────────────── */
