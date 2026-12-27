@@ -13,7 +13,9 @@ import os
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 GH = r"C:\Users\RX 550\AppData\Local\gh\bin\gh.exe"
 REPO = "WAYVE0707/WAYVE0707.github.io"
@@ -41,7 +43,28 @@ def gh(args: list[str]) -> tuple[int, str]:
         return 1, str(e)
 
 
+def clock_drift_min() -> float | None:
+    """На сколько минут локальные часы расходятся с часами GitHub.
+
+    27.12.2026 часы Windows ушли на сутки вперёд: keepalive решил, что бот
+    висит 24 часа, и поднял лишний запуск. Если часы врут — цикл пропускаем.
+    """
+    try:
+        req = urllib.request.Request("https://api.github.com", method="HEAD")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            server = parsedate_to_datetime(r.headers.get("Date", ""))
+        if server.tzinfo is None:
+            server = server.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - server).total_seconds() / 60
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def main() -> int:
+    drift = clock_drift_min()
+    if drift is not None and abs(drift) > 10:
+        log(f"часы расходятся с GitHub на {drift:.0f} мин — пропускаю цикл, жду синхронизации времени")
+        return 0
     code, out = gh(["api", f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?per_page=3"])
     if code != 0:
         log(f"не смог прочитать список запусков: {out.strip()[:200]}")
